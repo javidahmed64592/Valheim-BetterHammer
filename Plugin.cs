@@ -176,7 +176,7 @@ public class BetterHammerPlugin : BaseUnityPlugin
         MultiCopy.UpdateSelectionKeys(player);
         UndoHistory.UpdateKeys(player);
 
-        if (ZInput.GetButtonDown(ButtonQueryName) && _keybind.Accepts())
+        if (OpenKeyDown())
         {
             ToggleBuildMenu(player);
         }
@@ -350,6 +350,18 @@ public class BetterHammerPlugin : BaseUnityPlugin
                 _ = player.SetSelectedPiece(repairPiece);
             }
         }
+    }
+
+    /// <summary>
+    /// The open build menu key. Jotunn only reports its buttons while the player takes input, which the game stops
+    /// while the camera flies free (such as in BetterCamera's photo mode, which can build with a hammer), so then
+    /// the key is read directly.
+    /// </summary>
+    private bool OpenKeyDown()
+    {
+        return GameCamera.InFreeFly()
+            ? _keybind.IsDown()
+            : ZInput.GetButtonDown(ButtonQueryName) && _keybind.Accepts();
     }
 
     private static void ToggleBuildMenu(Player player)
