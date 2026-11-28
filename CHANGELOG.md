@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The `B` key takes out the hammer while the camera flies free too, so it works in BetterCamera's photo mode, which can build with a hammer.
+
 ## 1.5.0
 
 - **Build menu search:** the red cross at the end of the box clears it, and section headers can be clicked to close or open sections while searching.
