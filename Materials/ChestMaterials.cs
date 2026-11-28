@@ -78,6 +78,18 @@ internal static class ChestMaterials
     }
 
     /// <summary>
+    /// Where nearby chests and ground items are measured from: the character, or the camera while it flies free.
+    /// Building from a free camera (BetterCamera's photo mode) then uses what's near the camera, the same way the
+    /// game's workbench range is measured there.
+    /// </summary>
+    private static Vector3 SearchOrigin(Player player)
+    {
+        return GameCamera.InFreeFly() && GameCamera.instance != null
+            ? GameCamera.instance.transform.position
+            : player.transform.position;
+    }
+
+    /// <summary>
     /// Dropped items within range that match the requested item.
     /// </summary>
     private static List<ItemDrop> GetGroundMatches(Player player, string name, int quality, bool matchWorldLevel)
@@ -88,7 +100,7 @@ internal static class ChestMaterials
             return result;
         }
 
-        Vector3 pos = player.transform.position;
+        Vector3 pos = SearchOrigin(player);
         float maxSqr = _groundRange.Value * _groundRange.Value;
         _ = Drops.RemoveAll(d => d == null);
         foreach (ItemDrop drop in Drops)
@@ -158,7 +170,7 @@ internal static class ChestMaterials
     /// </summary>
     private static List<Container> GetNearby(Player player)
     {
-        Vector3 pos = player.transform.position;
+        Vector3 pos = SearchOrigin(player);
         if (_nearbyFrame == Time.frameCount && _nearbyPos == pos)
         {
             return NearbyCache;
