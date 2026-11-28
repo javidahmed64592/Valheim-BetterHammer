@@ -137,7 +137,7 @@ Each keybind has a key and a `Modifier` (`None`, `Shift`, `Ctrl` or `Alt`), both
 - Mods that change how pieces snap or add their own build key hints may clash with the build grid or its hints.
 - Other mods that change the build menu's piece grid or categories may clash with the sectioned menu. Set `Sections` to false under `Build Menu` to leave the menu to them.
 - Works with [PaintBrush](https://thunderstore.io/c/valheim/p/Aestelwen/PaintBrush/): saved copies keep each piece's paint (and their icons show it), ghosts show it while moving pieces or placing copies, Shift+Middle-Click copies a piece's paint along with it, and undoing a removal paints the piece again. Without PaintBrush, nothing changes.
-- Works with [BetterCamera](https://thunderstore.io/c/valheim/p/Aestelwen/BetterCamera/)'s photo mode: take out a hammer there, or press `B`, to build from the free camera with this mod's features.
+- Works with [BetterCamera](https://thunderstore.io/c/valheim/p/Aestelwen/BetterCamera/)'s photo mode: take out a hammer there, or press `B`, to build from the free camera with this mod's features. Nearby chests and ground items are found around the camera there.
 - If a game update breaks part of the mod, that part turns off on its own and the log says which one; the rest keeps working.
 - This mod has not been tested with a gamepad, only with keyboard and mouse.
 
