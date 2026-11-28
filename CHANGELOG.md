@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.5.1
 
-- The `B` key takes out the hammer while the camera flies free too, so it works in BetterCamera's photo mode, which can build with a hammer.
+- `B` takes out the hammer in BetterCamera's photo mode too, which can now build from the free camera.
 
 ## 1.5.0
 
