@@ -114,13 +114,21 @@ Look at built pieces and press `Alt+Middle-Click` to select them. Then:
 
 ## Keyhints
 
-The keyhints follow the keys you hold. The left panel shows what each modifier is for: `Left Alt` for selecting and `Left Ctrl` for moving and the grid. Hold one and the game's hints along the bottom change to say what each mouse button and the scroll wheel do with it, such as **Select** on the middle button while `Alt` is held. While `Alt` is held, the left panel also shows what adding `Ctrl` or `Shift` does. Delete and clear selection show while something is selected.
+The keyhints follow the keys you hold, so they show what each button does right now rather than every combination at once.
 
-![Keyhints Left](https://github.com/javidahmed64592/Valheim-BetterHammer/raw/main/images/keyhints_left.png)
+The left panel shows what each modifier is for: `Left Alt` for selecting and `Left Ctrl` for moving and the build grid. While `Alt` is held, it also shows what adding `Ctrl` (only pieces of this type) or `Shift` (every connected piece) does. Destroy and clear selection appear while something is selected.
 
-The right panel shows undo, redo and cycling copies when they apply:
+![Keyhints while holding Alt](https://github.com/javidahmed64592/Valheim-BetterHammer/raw/main/images/keyhints_selection_left.png)
 
-![Keyhints Right](https://github.com/javidahmed64592/Valheim-BetterHammer/raw/main/images/keyhints_right.png)
+Hold a modifier and the hints along the bottom change to say what each mouse button and the scroll wheel do with it. With `Alt` held they select, deselect, save the selection and zoom:
+
+![Bottom keyhints while holding Alt](https://github.com/javidahmed64592/Valheim-BetterHammer/raw/main/images/keyhints_selection_bottom.png)
+
+With `Ctrl` held they move pieces and turn the build grid on or off (and the scroll wheel sets the grid's distance while it's on):
+
+![Bottom keyhints while holding Ctrl](https://github.com/javidahmed64592/Valheim-BetterHammer/raw/main/images/keyhints_moveandgrid_bottom.png)
+
+With `Shift` held, right-click turns repair mode on or off. Undo, redo and cycling copies show on the right when they apply.
 
 ## Configuration
 
