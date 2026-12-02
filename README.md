@@ -114,17 +114,11 @@ Look at built pieces and press `Alt+Middle-Click` to select them. Then:
 
 ## Keyhints
 
-The mod adds on-screen keyhints with all the listed keybinds.
-
-### Left Panel
-
-The left panel focuses on the Copy, Move, Cut and Delete functionality:
+The keyhints follow the keys you hold. The left panel shows what each modifier is for: `Left Alt` for selecting and `Left Ctrl` for moving and the grid. Hold one and the game's hints along the bottom change to say what each mouse button and the scroll wheel do with it, such as **Select** on the middle button while `Alt` is held. While `Alt` is held, the left panel also shows what adding `Ctrl` or `Shift` does. Delete and clear selection show while something is selected.
 
 ![Keyhints Left](https://github.com/javidahmed64592/Valheim-BetterHammer/raw/main/images/keyhints_left.png)
 
-### Right Panel
-
-The right panel focuses on the build grid and utility functions:
+The right panel shows undo, redo and cycling copies when they apply:
 
 ![Keyhints Right](https://github.com/javidahmed64592/Valheim-BetterHammer/raw/main/images/keyhints_right.png)
 

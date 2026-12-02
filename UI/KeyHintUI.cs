@@ -15,14 +15,24 @@ using UnityEngine.UI;
 namespace BetterHammer.UI;
 
 /// <summary>
+/// <para>
 /// Adds this mod's controls to the vanilla build key hints (bottom of the screen while placing
-/// pieces). Each hint is built from clones of the vanilla hint pieces (label, boxed key, "+" and
-/// the scroll icon), and is only shown while a hammer the mod patches is equipped and the build menu is
-/// closed. They stand in two stacks: selecting, copying and moving at the left edge of the screen, just
-/// below the hotbar, and building aids on the right just above the vanilla "Rotate" hint, which stays
-/// put because the vanilla row is right-aligned. Nothing sits in the middle above the vanilla row, so
-/// the build panel can sit just above it. A hint that doesn't apply at the moment is hidden but keeps
-/// its space, so the others never move.
+/// pieces), and only while a hammer the mod patches is equipped and the build menu is closed.
+/// </para>
+/// <para>
+/// The hints are dynamic: rather than a row for every key combination, each modifier key has a row
+/// saying what it's for (Left Alt for selecting, Left Ctrl for moving and the grid), and the vanilla
+/// mouse hints along the bottom (Place, Remove, Build Menu and Rotate) say what each button does with
+/// the modifiers held now. While Alt is held, the modifier rows show what adding Ctrl or Shift does.
+/// See <see cref="BottomRow"/>.
+/// </para>
+/// <para>
+/// The rows are built from clones of the vanilla hint pieces (label, boxed key, "+" and the scroll
+/// icon) and stand in two stacks: the modifiers and the selection's keys at the left edge of the
+/// screen, just below the hotbar, and other shortcuts on the right just above the vanilla "Rotate"
+/// hint, which stays put because the vanilla row is right-aligned. A hint that doesn't apply at the
+/// moment is hidden but keeps its space, so the others never move.
+/// </para>
 /// </summary>
 internal static class KeyHintUI
 {
@@ -70,7 +80,7 @@ internal static class KeyHintUI
     /// </summary>
     private const float RightStackLift = 12f;
 
-    private enum HintVisibility { Always = 0, GridOnly = 1, BuildOnly = 2, SelectionOnly = 3, CopyOnly = 4, UndoOnly = 5, RedoOnly = 6, SelectionOrReselect = 7 }
+    private enum HintVisibility { Always = 0, AltHeld = 1, SelectionOnly = 3, CopyOnly = 4, UndoOnly = 5, RedoOnly = 6, SelectionOrReselect = 7 }
 
     /// <summary>
     /// In a hint's keys, puts the keys either side of it next to each other without the usual "+", as
@@ -92,15 +102,13 @@ internal static class KeyHintUI
 
     private sealed class Hint
     {
-        public string Label;
-
         /// <summary>
-        /// If set, the label used while <see cref="UseAltLabel"/> says so, such as "Move selection" while
-        /// Ctrl+middle-click would move the whole selection. The row is sized for the longer of the two.
+        /// The row's labels: the first unless <see cref="Choose"/> picks another, such as "This type only"
+        /// for Left Ctrl while Alt is held. The row is sized for the longest.
         /// </summary>
-        public string AltLabel;
+        public string[] Labels;
 
-        public System.Func<bool> UseAltLabel;
+        public System.Func<int> Choose;
         public Side Side;
         /// <summary>
         /// localisation tokens or literal key names; ScrollIcon draws the scroll wheel icon and NoPlus
@@ -109,14 +117,10 @@ internal static class KeyHintUI
         public string[] Keys;
         public HintVisibility Visibility;
 
-        /// <summary>
-        /// The feature the hint's control belongs to, if not the core: the hint is hidden while that feature is off.
-        /// </summary>
-        public string Feature;
         public GameObject Item;
         public CanvasGroup Group;
         public TextMeshProUGUI LabelText;
-        public bool ShowingAltLabel;
+        public int Showing;
 
         /// <summary>
         /// How many of the row's parts line up with the other rows of its stack. A pair of keys shown
@@ -130,35 +134,44 @@ internal static class KeyHintUI
     /// </summary>
     private static readonly List<Hint> Hints =
     [
-        new Hint { Label = "$betterhammer_hint_move", AltLabel = "$betterhammer_hint_move_selection", UseAltLabel = () => _movesSelection, Side = Side.Left, Keys = ["Left Ctrl", "$button_mouse2"], Visibility = HintVisibility.Always },
-        new Hint { Label = "$betterhammer_hint_select", Side = Side.Left, Keys = ["Left Alt", "$button_mouse2"], Visibility = HintVisibility.Always },
-        new Hint { Label = "$betterhammer_hint_select_connected", Side = Side.Left, Keys = ["Left Alt", "Left Shift", "$button_mouse2"], Visibility = HintVisibility.Always },
-        new Hint { Label = "$betterhammer_hint_select_connected_type", Side = Side.Left, Keys = ["Left Alt", "Left Ctrl", "$button_mouse2"], Visibility = HintVisibility.Always },
-        new Hint { Label = "$betterhammer_hint_select_connected_type_build", Side = Side.Left, Keys = ["Left Alt", "Left Ctrl", "Left Shift", "$button_mouse2"], Visibility = HintVisibility.Always },
-        new Hint { Label = "$betterhammer_hint_deselect", Side = Side.Left, Keys = ["Left Alt", "$button_mouse1"], Visibility = HintVisibility.SelectionOnly },
-        new Hint { Label = "$betterhammer_hint_deselect_connected", Side = Side.Left, Keys = ["Left Alt", "Left Shift", "$button_mouse1"], Visibility = HintVisibility.SelectionOnly },
-        new Hint { Label = "$betterhammer_hint_deselect_connected_type", Side = Side.Left, Keys = ["Left Alt", "Left Ctrl", "$button_mouse1"], Visibility = HintVisibility.SelectionOnly },
-        new Hint { Label = "$betterhammer_hint_copy_selection", Side = Side.Left, Keys = ["Left Alt", "$button_mouse0"], Visibility = HintVisibility.SelectionOnly },
-        new Hint { Label = "$betterhammer_hint_cut_selection", Side = Side.Left, Keys = ["Left Alt", "Left Shift", "$button_mouse0"], Visibility = HintVisibility.SelectionOnly },
-        new Hint { Label = "$betterhammer_hint_delete_selection", Side = Side.Left, Keys = [DeleteKey], Visibility = HintVisibility.SelectionOnly },
+        new Hint { Labels = ["$betterhammer_hint_selection_mode"], Side = Side.Left, Keys = ["Left Alt"], Visibility = HintVisibility.Always },
+        new Hint
+        {
+            // Moving and the grid; while Alt is held, Ctrl narrows a selection to one type of piece.
+            Labels = ["$betterhammer_hint_move_mode", "$betterhammer_hint_this_type", "$betterhammer_hint_move_selection"],
+            Choose = () => (BetterHammerPlugin.AltHeld(), SafePatcher.IsOn(Player_PieceRayTest_Patch.Feature)) switch
+            {
+                (true, _) => 1,
+                (false, true) => 0,
+                _ => 2,
+            },
+            Side = Side.Left,
+            Keys = ["Left Ctrl"],
+            Visibility = HintVisibility.Always,
+        },
+        new Hint
+        {
+            // Only while Alt is held: Shift reaches every connected piece, or with Ctrl too the whole build.
+            Labels = ["$betterhammer_hint_connected", "$betterhammer_hint_whole_build"],
+            Choose = () => BetterHammerPlugin.CtrlHeld() ? 1 : 0,
+            Side = Side.Left,
+            Keys = ["Left Shift"],
+            Visibility = HintVisibility.AltHeld,
+        },
+        new Hint { Labels = ["$betterhammer_hint_delete_selection"], Side = Side.Left, Keys = [DeleteKey], Visibility = HintVisibility.SelectionOnly },
         new Hint
         {
             // One row for both, so the key stays put: it clears the selection, or with nothing selected brings
             // the last one back.
-            Label = "$betterhammer_hint_clear_selection",
-            AltLabel = "$betterhammer_hint_reselect",
-            UseAltLabel = () => MultiCopy.CanReselect,
+            Labels = ["$betterhammer_hint_clear_selection", "$betterhammer_hint_reselect"],
+            Choose = () => MultiCopy.CanReselect ? 1 : 0,
             Side = Side.Left,
             Keys = [ClearKey],
             Visibility = HintVisibility.SelectionOrReselect,
         },
-        new Hint { Label = "$betterhammer_hint_copy_piece", Side = Side.Right, Keys = ["Left Shift", "$KEY_TabLeft", NoPlus, "$KEY_TabRight"], Visibility = HintVisibility.CopyOnly },
-        new Hint { Label = "$betterhammer_hint_undo", Side = Side.Right, Keys = [UndoKey], Visibility = HintVisibility.UndoOnly },
-        new Hint { Label = "$betterhammer_hint_redo", Side = Side.Right, Keys = [RedoKey], Visibility = HintVisibility.RedoOnly },
-        new Hint { Label = "$betterhammer_hint_repair", Side = Side.Right, Keys = ["Left Shift", "$button_mouse1"], Visibility = HintVisibility.Always },
-        new Hint { Label = "$betterhammer_hint_grid", Side = Side.Right, Keys = ["Left Ctrl", "$button_mouse1"], Visibility = HintVisibility.BuildOnly, Feature = Player_PieceRayTest_Patch.Feature },
-        new Hint { Label = "$betterhammer_hint_grid_distance", Side = Side.Right, Keys = ["Left Ctrl", ScrollIcon], Visibility = HintVisibility.GridOnly, Feature = Player_PieceRayTest_Patch.Feature },
-        new Hint { Label = "$betterhammer_hint_zoom", Side = Side.Right, Keys = ["Left Alt", ScrollIcon], Visibility = HintVisibility.Always, Feature = Player_CanRotatePiece_Patch.Feature },
+        new Hint { Labels = ["$betterhammer_hint_copy_piece"], Side = Side.Right, Keys = ["Left Shift", "$KEY_TabLeft", NoPlus, "$KEY_TabRight"], Visibility = HintVisibility.CopyOnly },
+        new Hint { Labels = ["$betterhammer_hint_undo"], Side = Side.Right, Keys = [UndoKey], Visibility = HintVisibility.UndoOnly },
+        new Hint { Labels = ["$betterhammer_hint_redo"], Side = Side.Right, Keys = [RedoKey], Visibility = HintVisibility.RedoOnly },
     ];
 
     /// <summary>
@@ -178,16 +191,8 @@ internal static class KeyHintUI
     private static bool _createFailed;
     private static bool _layoutDirty;
 
-    /// <summary>
-    /// The vanilla right-click ("Build Menu") hint's label, and its text before it was changed to "Abort".
-    /// </summary>
-    private static TextMeshProUGUI _buildMenuLabel;
-    private static string _buildMenuText;
-
     public static void Update(KeyHints keyHints, Player player)
     {
-        UpdateAbortHint(keyHints);
-
         bool show = keyHints.m_buildHints != null
             && keyHints.m_buildHints.activeInHierarchy
             && player != null
@@ -196,6 +201,7 @@ internal static class KeyHintUI
             && !Hud.IsPieceSelectionVisible()
             && BetterHammerPlugin.IsHammerEquipped(player);
 
+        BottomRow.Update(keyHints, player, show);
         if (!show)
         {
             if (_container != null && _container.activeSelf)
@@ -211,31 +217,27 @@ internal static class KeyHintUI
             return;
         }
 
-        bool repairing = player.InRepairMode();
-        _movesSelection = MultiCopy.MovesSelection(player.GetHoveringPiece());
-        bool gridOn = BetterHammerPlugin.GridEnabled;
-
+        bool alt = BetterHammerPlugin.AltHeld();
         foreach (Hint hint in Hints)
         {
             // A hidden hint keeps its space, so the hints around it stay where they are.
             bool shown = hint.Visibility switch
             {
-                HintVisibility.BuildOnly => !repairing,
-                HintVisibility.GridOnly => !repairing && gridOn,
+                HintVisibility.AltHeld => alt,
                 HintVisibility.SelectionOnly => MultiCopy.HasSelection,
                 HintVisibility.SelectionOrReselect => MultiCopy.HasSelection || MultiCopy.CanReselect,
                 HintVisibility.CopyOnly => GhostGroup.Active,
                 HintVisibility.UndoOnly => UndoHistory.CanUndo,
                 HintVisibility.RedoOnly => UndoHistory.CanRedo,
                 _ => true,
-            } && (hint.Feature == null || SafePatcher.IsOn(hint.Feature));
+            };
             hint.Group.alpha = shown ? 1f : 0f;
 
-            bool altLabel = hint.AltLabel != null && hint.UseAltLabel();
-            if (altLabel != hint.ShowingAltLabel)
+            int label = hint.Choose != null ? Mathf.Clamp(hint.Choose(), 0, hint.Labels.Length - 1) : 0;
+            if (label != hint.Showing)
             {
-                hint.ShowingAltLabel = altLabel;
-                hint.LabelText.text = Localization.instance.Localize(altLabel ? hint.AltLabel : hint.Label);
+                hint.Showing = label;
+                hint.LabelText.text = Localization.instance.Localize(hint.Labels[label]);
             }
         }
 
@@ -256,36 +258,6 @@ internal static class KeyHintUI
         }
 
         AlignStacks();
-    }
-
-    /// <summary>
-    /// While moving a piece, right-click aborts the move instead of opening the build menu, so its
-    /// vanilla hint says so. The vanilla text is put back afterwards.
-    /// </summary>
-    private static void UpdateAbortHint(KeyHints keyHints)
-    {
-        if (_buildMenuLabel == null && keyHints.m_buildHints != null)
-        {
-            Transform label = keyHints.m_buildHints.transform.Find("Keyboard/BuildMenu/Text");
-            _buildMenuLabel = label != null ? label.GetComponent<TextMeshProUGUI>() : null;
-            _buildMenuText = null;
-        }
-
-        if (_buildMenuLabel == null)
-        {
-            return;
-        }
-
-        if (PieceMover.Moving)
-        {
-            _buildMenuText ??= _buildMenuLabel.text;
-            _buildMenuLabel.text = Localization.instance.Localize("$betterhammer_hint_abort");
-        }
-        else if (_buildMenuText != null)
-        {
-            _buildMenuLabel.text = _buildMenuText;
-            _buildMenuText = null;
-        }
     }
 
     /// <summary>
@@ -346,7 +318,7 @@ internal static class KeyHintUI
         {
             // Start from a vanilla multi-key hint (for its row settings), then rebuild its contents.
             GameObject item = Object.Instantiate(copy.gameObject, stacks[(int)hint.Side], false);
-            item.name = "BetterHammer_Hint_" + hint.Label.TrimStart('$');
+            item.name = "BetterHammer_Hint_" + hint.Labels[0].TrimStart('$');
             item.SetActive(true);
             for (int i = item.transform.childCount - 1; i >= 0; i--)
             {
@@ -354,8 +326,8 @@ internal static class KeyHintUI
             }
 
             // Sized with the longer of its labels, so switching label doesn't move the keys.
-            hint.LabelText = AddText(labelTemplate, item.transform, LongerLabel(hint));
-            hint.ShowingAltLabel = false;
+            hint.LabelText = AddText(labelTemplate, item.transform, LongestLabel(hint));
+            hint.Showing = 0;
 
             hint.Keys = ExpandShortcuts(hint.Keys);
             for (int i = 0; i < hint.Keys.Length; i++)
@@ -416,10 +388,10 @@ internal static class KeyHintUI
         EqualiseWidths(Side.Left);
         EqualiseWidths(Side.Right);
 
-        // Measured with the longer label; each row starts on its usual one.
+        // Measured with the longest label; each row starts on its first.
         foreach (Hint hint in Hints)
         {
-            hint.LabelText.text = Localization.instance.Localize(hint.Label);
+            hint.LabelText.text = Localization.instance.Localize(hint.Labels[0]);
         }
 
         _stacks = stacks;
@@ -456,17 +428,20 @@ internal static class KeyHintUI
         return stack;
     }
 
-    private static string LongerLabel(Hint hint)
+    private static string LongestLabel(Hint hint)
     {
-        string label = Localization.instance.Localize(hint.Label);
-        string alt = hint.AltLabel != null ? Localization.instance.Localize(hint.AltLabel) : "";
-        return alt.Length > label.Length ? alt : label;
-    }
+        string longest = "";
+        foreach (string token in hint.Labels)
+        {
+            string label = Localization.instance.Localize(token);
+            if (label.Length > longest.Length)
+            {
+                longest = label;
+            }
+        }
 
-    /// <summary>
-    /// Whether Ctrl+middle-click would move the whole selection, for the move hint's label this frame.
-    /// </summary>
-    private static bool _movesSelection;
+        return longest;
+    }
 
     private static void EqualiseWidths(Side side)
     {
@@ -586,8 +561,7 @@ internal static class KeyHintUI
         _rotateIcon = null;
         _rotateIconImage = null;
         _createFailed = false;
-        _buildMenuLabel = null;
-        _buildMenuText = null;
+        BottomRow.Reset();
         foreach (Hint hint in Hints)
         {
             hint.Item = null;

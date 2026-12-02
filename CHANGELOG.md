@@ -4,6 +4,8 @@
 
 - **Select pieces of one type:** `Alt+Ctrl+Middle-Click` selects the piece you look at and the touching pieces of its type, such as one staircase or one floor; add `Shift` to select every piece of that type in the connected build, such as all the stairs in a house. A piece's type is its build menu category, so different floor pieces count as one. `Alt+Ctrl+Right-Click` (with or without `Shift`) deselects the same way.
 
+- **Dynamic keyhints:** instead of a row for every key combination, the left panel shows what `Left Alt` (selecting) and `Left Ctrl` (moving and the grid) are for, and the game's hints along the bottom change while a modifier is held to say what each mouse button and the scroll wheel do with it. Holding `Alt` also shows what adding `Ctrl` or `Shift` does. The repair, grid and zoom hints moved into the bottom row the same way.
+
 ## 1.5.1
 
 - `B` takes out the hammer in BetterCamera's photo mode too, which can now build from the free camera.
