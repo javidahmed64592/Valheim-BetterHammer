@@ -148,7 +148,8 @@ internal static class PieceMover
             return wasMoving;
         }
 
-        if (BetterHammerPlugin.CtrlHeld() && ZInput.GetButtonDown(RemoveButton))
+        // Alt+Ctrl+middle-click selects pieces of the same type instead.
+        if (BetterHammerPlugin.CtrlHeld() && !BetterHammerPlugin.AltHeld() && ZInput.GetButtonDown(RemoveButton))
         {
             BlockRemoveUntilReleased(player);
             PickUp(player);

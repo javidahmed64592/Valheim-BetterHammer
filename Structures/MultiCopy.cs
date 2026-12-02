@@ -4,6 +4,7 @@ using System.Linq;
 
 using BepInEx.Configuration;
 
+using BetterHammer.BuildMenu;
 using BetterHammer.Core;
 using BetterHammer.History;
 using BetterHammer.UI;
@@ -143,12 +144,13 @@ internal static class MultiCopy
         bool placePressed = ZInput.GetButtonDown(PlaceButton);
         bool block = wasPlacing;
         bool shift = BetterHammerPlugin.ShiftHeld();
+        bool ctrl = BetterHammerPlugin.CtrlHeld();
         if (alt && ZInput.GetButtonDown(RemoveButton))
         {
             PieceMover.BlockRemoveUntilReleased(player);
-            if (shift)
+            if (ctrl || shift)
             {
-                SelectConnected(player);
+                SelectConnected(player, ReachOf(ctrl, shift));
             }
             else
             {
@@ -158,9 +160,9 @@ internal static class MultiCopy
         else if (alt && Input.GetMouseButtonDown(1))
         {
             _rightClickFrame = Time.frameCount;
-            if (shift)
+            if (ctrl || shift)
             {
-                DeselectConnected(player);
+                DeselectConnected(player, ReachOf(ctrl, shift));
             }
             else
             {
@@ -445,11 +447,62 @@ internal static class MultiCopy
         return nview != null && nview.IsValid() && player.m_buildPieces.GetPieceIndex(piece, out _, out _);
     }
 
+    /// <summary>Which connected pieces Select and Deselect connected reach.</summary>
+    private enum Reach
+    {
+        /// <summary>Alt+Shift: every connected piece.</summary>
+        All = 0,
+
+        /// <summary>Alt+Ctrl: connected pieces of the same type, through touching pieces of that type only.</summary>
+        SameType = 1,
+
+        /// <summary>Alt+Ctrl+Shift: every piece of the same type in the whole connected build.</summary>
+        SameTypeInBuild = 2,
+    }
+
+    private static Reach ReachOf(bool ctrl, bool shift)
+    {
+        return (ctrl, shift) switch
+        {
+            (false, _) => Reach.All,
+            (true, true) => Reach.SameTypeInBuild,
+            _ => Reach.SameType,
+        };
+    }
+
     /// <summary>
-    /// Alt+Shift+middle-click: selects the piece looked at and every piece connected to it. Pieces this
-    /// hammer can't build are left out, but still connect the pieces either side of them.
+    /// The start piece and the connected pieces the reach covers. Same type means the same build menu
+    /// category (see <see cref="PieceCategories.TypeOf"/>).
     /// </summary>
-    private static void SelectConnected(Player player)
+    private static List<Piece> FindConnected(Piece start, Reach reach, out bool limited)
+    {
+        if (reach == Reach.All)
+        {
+            return ConnectedPieces.Find(start, out limited);
+        }
+
+        int type = PieceCategories.TypeOf(start);
+        bool SameType(Piece piece)
+        {
+            return PieceCategories.TypeOf(piece) == type;
+        }
+
+        return reach == Reach.SameType
+            ? ConnectedPieces.Find(start, out limited, SameType)
+            : ConnectedPieces.Find(start, out limited).FindAll(SameType);
+    }
+
+    private static string ConnectedToken(Reach reach, string token)
+    {
+        return reach == Reach.All ? token : token + "_type";
+    }
+
+    /// <summary>
+    /// Alt+Shift+middle-click: selects the piece looked at and every piece connected to it. With Ctrl,
+    /// only pieces of its type: touching pieces of that type, or with Shift too every one in the build.
+    /// Pieces this hammer can't build are left out, but still connect the pieces either side of them.
+    /// </summary>
+    private static void SelectConnected(Player player, Reach reach)
     {
         Piece start = player.GetHoveringPiece();
         if (start == null)
@@ -461,7 +514,7 @@ internal static class MultiCopy
         int added = 0;
         int skipped = 0;
         bool limited;
-        foreach (Piece piece in ConnectedPieces.Find(start, out limited))
+        foreach (Piece piece in FindConnected(start, reach, out limited))
         {
             if (Selected.Contains(piece))
             {
@@ -480,15 +533,16 @@ internal static class MultiCopy
 
         _selectionDirty = true;
         player.Message(MessageHud.MessageType.TopLeft,
-            Localization.instance.Localize("$betterhammer_copy_selected_connected", Count(added), Count(Selected.Count)));
+            Localization.instance.Localize(ConnectedToken(reach, "$betterhammer_copy_selected_connected"), Count(added), Count(Selected.Count)));
         ReportConnected(player, skipped, limited);
     }
 
     /// <summary>
     /// Alt+Shift+right-click: deselects the piece looked at and every selected piece connected to it,
-    /// whether or not the pieces in between are selected.
+    /// whether or not the pieces in between are selected. With Ctrl, only pieces of its type, as for
+    /// <see cref="SelectConnected"/>.
     /// </summary>
-    private static void DeselectConnected(Player player)
+    private static void DeselectConnected(Player player, Reach reach)
     {
         Piece start = player.GetHoveringPiece();
         if (start == null)
@@ -499,7 +553,7 @@ internal static class MultiCopy
         Prune();
         int removed = 0;
         bool limited;
-        foreach (Piece piece in ConnectedPieces.Find(start, out limited))
+        foreach (Piece piece in FindConnected(start, reach, out limited))
         {
             if (Selected.Remove(piece))
             {
@@ -510,7 +564,7 @@ internal static class MultiCopy
 
         _selectionDirty = true;
         player.Message(MessageHud.MessageType.TopLeft,
-            Localization.instance.Localize("$betterhammer_copy_deselected_connected", Count(removed), Count(Selected.Count)));
+            Localization.instance.Localize(ConnectedToken(reach, "$betterhammer_copy_deselected_connected"), Count(removed), Count(Selected.Count)));
         ReportConnected(player, 0, limited);
     }
 

@@ -293,6 +293,19 @@ internal static class PieceCategories
         return false;
     }
 
+    /// <summary>
+    /// The type of a built piece, for selecting pieces of the same type: the category the build menu puts
+    /// it in, by the same rules, so every floor piece is a floor whatever it's made of. Works without the
+    /// build menu and for pieces the hammer can't build yet. A category another mod adds is a type of its own.
+    /// </summary>
+    internal static int TypeOf(Piece piece)
+    {
+        int category = (int)piece.m_category;
+        return category > (int)Piece.PieceCategory.Max && piece.m_category != Piece.PieceCategory.All
+            ? -category
+            : (int)MainTag(piece, Utils.GetPrefabName(piece.gameObject), (Piece.UsageTagFlags)~0);
+    }
+
     internal static bool IsSpecial(Piece piece)
     {
         return piece.m_repairPiece || piece.m_removePiece;
@@ -308,7 +321,12 @@ internal static class PieceCategories
 
     private static Piece.UsageTagFlags MainTag(Piece piece, Piece.UsageTagFlags available)
     {
-        if (SectionRules.TryGetMove(piece.gameObject.name, out Piece.UsageTagFlags moved) && (available & moved) != 0)
+        return MainTag(piece, piece.gameObject.name, available);
+    }
+
+    private static Piece.UsageTagFlags MainTag(Piece piece, string prefabName, Piece.UsageTagFlags available)
+    {
+        if (SectionRules.TryGetMove(prefabName, out Piece.UsageTagFlags moved) && (available & moved) != 0)
         {
             return moved;
         }
