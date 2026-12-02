@@ -84,13 +84,17 @@ Look at built pieces and press `Alt+Middle-Click` to select them. Then:
 | `Alt+Shift+Left-Click`   | Cut: save the selection as a copy, then remove the originals.  |
 | `Ctrl+Middle-Click`      | Move the whole selection, or the piece you are looking at.     |
 | `Alt+Shift+Middle-Click` | Select the piece and every piece connected to it.              |
+| `Alt+Ctrl+Middle-Click`  | Select the piece and the touching pieces of its type, such as one staircase or one floor. |
+| `Alt+Ctrl+Shift+Middle-Click` | Select every piece of its type in the connected build, such as all the stairs in a house. |
 | `Alt+Right-Click`        | Deselect the piece you are looking at.                         |
 | `Alt+Shift+Right-Click`  | Deselect the piece and every piece connected to it.            |
+| `Alt+Ctrl+Right-Click`   | Deselect the piece and the touching pieces of its type. Add `Shift` for every piece of its type in the build. |
 | `Backspace`              | Clear the selection. With nothing selected, select the last cleared or saved selection again. |
 | `Delete`                 | Destroy every selected piece, dropping their materials.        |
 | `Q`/`E`                  | Cycle snap points while placing a copy or moved selection.     |
 | `Shift+Q`/`Shift+E`      | Cycle through pieces while placing a copy or moved selection.  |
 
+- A piece's type is its build menu category (floors, walls, roofs, stairs, furniture and so on), so floors made of different pieces count as one type.
 - Build a saved copy like any other piece. Hold `Alt` to see the selection's total materials.
 - Moving is free and keeps everything inside, so chests don't need emptying. Ward and workbench rules apply, and ships and carts can't be moved.
 - Copies are saved in `BepInEx/config/BetterHammer/copies.json` for all your characters and worlds. To rename or delete one, hover it in the build menu and press `Insert` or `Delete`.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Select pieces of one type:** `Alt+Ctrl+Middle-Click` selects the piece you look at and the touching pieces of its type, such as one staircase or one floor; add `Shift` to select every piece of that type in the connected build, such as all the stairs in a house. A piece's type is its build menu category, so different floor pieces count as one. `Alt+Ctrl+Right-Click` (with or without `Shift`) deselects the same way.
+
 ## 1.5.1
 
 - `B` takes out the hammer in BetterCamera's photo mode too, which can now build from the free camera.
