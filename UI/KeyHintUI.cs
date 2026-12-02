@@ -20,18 +20,20 @@ namespace BetterHammer.UI;
 /// pieces), and only while a hammer the mod patches is equipped and the build menu is closed.
 /// </para>
 /// <para>
-/// The hints are dynamic: rather than a row for every key combination, each modifier key has a row
-/// saying what it's for (Left Alt for selecting, Left Ctrl for moving and the grid), and the vanilla
-/// mouse hints along the bottom (Place, Remove, Build Menu and Rotate) say what each button does with
-/// the modifiers held now. While Alt is held, the modifier rows show what adding Ctrl or Shift does.
-/// See <see cref="BottomRow"/>.
+/// The hints come in three sections, laid out the same way in BetterHoe and PaintBrush: the modifiers at
+/// the left edge just below the hotbar, the mouse buttons along the bottom (the game's own row, see
+/// <see cref="BottomRow"/>), and every other key at the bottom right, just above the game's "Rotate"
+/// hint, which stays put because the game's row is right-aligned.
 /// </para>
 /// <para>
-/// The rows are built from clones of the vanilla hint pieces (label, boxed key, "+" and the scroll
-/// icon) and stand in two stacks: the modifiers and the selection's keys at the left edge of the
-/// screen, just below the hotbar, and other shortcuts on the right just above the vanilla "Rotate"
-/// hint, which stays put because the vanilla row is right-aligned. A hint that doesn't apply at the
-/// moment is hidden but keeps its space, so the others never move.
+/// The hints are dynamic: rather than a row for every key combination, each modifier has a row saying
+/// what it's for (Left Alt for selecting, Left Ctrl for moving and the grid, Left Shift for the game's
+/// snapping), and the mouse row says what each button does with the modifiers held now. While Alt is
+/// held, the modifier rows show what adding Ctrl or Shift does.
+/// </para>
+/// <para>
+/// The rows are built from clones of the vanilla hint pieces (label, boxed key and "+"). A hint that
+/// doesn't apply at the moment is hidden but keeps its space, so the others never move.
 /// </para>
 /// </summary>
 internal static class KeyHintUI
@@ -134,6 +136,7 @@ internal static class KeyHintUI
     /// </summary>
     private static readonly List<Hint> Hints =
     [
+        // The modifiers, at the left edge.
         new Hint { Labels = ["$betterhammer_hint_selection_mode"], Side = Side.Left, Keys = ["Left Alt"], Visibility = HintVisibility.Always },
         new Hint
         {
@@ -151,28 +154,55 @@ internal static class KeyHintUI
         },
         new Hint
         {
-            // Only while Alt is held: Shift reaches every connected piece, or with Ctrl too the whole build.
-            Labels = ["$betterhammer_hint_connected", "$betterhammer_hint_whole_build"],
-            Choose = () => BetterHammerPlugin.CtrlHeld() ? 1 : 0,
+            // The game's snapping toggle; while Alt is held, Shift reaches every connected piece, or with Ctrl
+            // too the whole build.
+            Labels = [VanillaAltPlace, "$betterhammer_hint_connected", "$betterhammer_hint_whole_build"],
+            Choose = () => (BetterHammerPlugin.AltHeld(), BetterHammerPlugin.CtrlHeld()) switch
+            {
+                (false, _) => 0,
+                (true, false) => 1,
+                _ => 2,
+            },
             Side = Side.Left,
             Keys = ["Left Shift"],
-            Visibility = HintVisibility.AltHeld,
+            Visibility = HintVisibility.Always,
         },
-        new Hint { Labels = ["$betterhammer_hint_delete_selection"], Side = Side.Left, Keys = [DeleteKey], Visibility = HintVisibility.SelectionOnly },
+
+        // Every other key, above the mouse row's right end; the ones used most at the bottom.
+        new Hint { Labels = ["$betterhammer_hint_undo"], Side = Side.Right, Keys = [UndoKey], Visibility = HintVisibility.UndoOnly },
+        new Hint { Labels = ["$betterhammer_hint_redo"], Side = Side.Right, Keys = [RedoKey], Visibility = HintVisibility.RedoOnly },
         new Hint
         {
             // One row for both, so the key stays put: it clears the selection, or with nothing selected brings
             // the last one back.
             Labels = ["$betterhammer_hint_clear_selection", "$betterhammer_hint_reselect"],
             Choose = () => MultiCopy.CanReselect ? 1 : 0,
-            Side = Side.Left,
+            Side = Side.Right,
             Keys = [ClearKey],
             Visibility = HintVisibility.SelectionOrReselect,
         },
+        new Hint { Labels = ["$betterhammer_hint_delete_selection"], Side = Side.Right, Keys = [DeleteKey], Visibility = HintVisibility.SelectionOnly },
         new Hint { Labels = ["$betterhammer_hint_copy_piece"], Side = Side.Right, Keys = ["Left Shift", "$KEY_TabLeft", NoPlus, "$KEY_TabRight"], Visibility = HintVisibility.CopyOnly },
-        new Hint { Labels = ["$betterhammer_hint_undo"], Side = Side.Right, Keys = [UndoKey], Visibility = HintVisibility.UndoOnly },
-        new Hint { Labels = ["$betterhammer_hint_redo"], Side = Side.Right, Keys = [RedoKey], Visibility = HintVisibility.RedoOnly },
+        new Hint { Labels = [VanillaSnap], Side = Side.Right, Keys = ["$KEY_TabLeft", NoPlus, "$KEY_TabRight"], Visibility = HintVisibility.Always },
     ];
+
+    /// <summary>
+    /// Labels that are the text of the game's own hints, hidden from the mouse row (see <see cref="BottomRow"/>),
+    /// so they read as the game words them.
+    /// </summary>
+    private const string VanillaAltPlace = "@vanilla:AltPlace";
+    private const string VanillaSnap = "@vanilla:Snap";
+
+    /// <summary>A label's text: a translation token, or one of the game's own hint texts.</summary>
+    private static string LabelText(string token)
+    {
+        return token switch
+        {
+            VanillaAltPlace => BottomRow.VanillaText("AltPlace") ?? "",
+            VanillaSnap => BottomRow.VanillaText("Snap") ?? "",
+            _ => Localization.instance.Localize(token),
+        };
+    }
 
     /// <summary>
     /// Holds the stacks, so they're shown and hidden together.
@@ -237,7 +267,7 @@ internal static class KeyHintUI
             if (label != hint.Showing)
             {
                 hint.Showing = label;
-                hint.LabelText.text = Localization.instance.Localize(hint.Labels[label]);
+                hint.LabelText.text = LabelText(hint.Labels[label]);
             }
         }
 
@@ -391,7 +421,7 @@ internal static class KeyHintUI
         // Measured with the longest label; each row starts on its first.
         foreach (Hint hint in Hints)
         {
-            hint.LabelText.text = Localization.instance.Localize(hint.Labels[0]);
+            hint.LabelText.text = LabelText(hint.Labels[0]);
         }
 
         _stacks = stacks;
@@ -433,7 +463,7 @@ internal static class KeyHintUI
         string longest = "";
         foreach (string token in hint.Labels)
         {
-            string label = Localization.instance.Localize(token);
+            string label = LabelText(token);
             if (label.Length > longest.Length)
             {
                 longest = label;

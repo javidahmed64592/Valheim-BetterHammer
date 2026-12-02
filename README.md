@@ -116,7 +116,9 @@ Look at built pieces and press `Alt+Middle-Click` to select them. Then:
 
 The keyhints follow the keys you hold, so they show what each button does right now rather than every combination at once.
 
-The left panel shows what each modifier is for: `Left Alt` for selecting and `Left Ctrl` for moving and the build grid. While `Alt` is held, it also shows what adding `Ctrl` (only pieces of this type) or `Shift` (every connected piece) does. Destroy and clear selection appear while something is selected.
+They come in three sections, laid out the same way in [BetterHoe](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHoe/) and [PaintBrush](https://thunderstore.io/c/valheim/p/Aestelwen/PaintBrush/): the modifiers on the left, the mouse buttons along the bottom, and every other key at the bottom right (cycling snap points, destroy and clear selection, undo and redo).
+
+The left panel shows what each modifier is for: `Left Alt` for selecting, `Left Ctrl` for moving and the build grid, and `Left Shift` for the game's snapping. While `Alt` is held, it shows what adding `Ctrl` (only pieces of this type) or `Shift` (every connected piece) does.
 
 ![Keyhints while holding Alt](https://github.com/javidahmed64592/Valheim-BetterHammer/raw/main/images/keyhints_selection_left.png)
 
@@ -128,7 +130,7 @@ With `Ctrl` held they move pieces and turn the build grid on or off (and the scr
 
 ![Bottom keyhints while holding Ctrl](https://github.com/javidahmed64592/Valheim-BetterHammer/raw/main/images/keyhints_moveandgrid_bottom.png)
 
-With `Shift` held, right-click turns repair mode on or off. Undo, redo and cycling copies show on the right when they apply.
+With `Shift` held, the middle button copies the piece you look at and right-click turns repair mode on or off.
 
 ## Configuration
 

@@ -15,9 +15,10 @@ namespace BetterHammer.UI;
 /// "Select" for the middle button while Alt is held, or "Repair mode" for the right button with Shift.
 /// </para>
 /// <para>
-/// While Alt or Ctrl is held, the hints that don't apply then (snapping and copying) are hidden, which
-/// also leaves room for the longer labels. Everything goes back as it was when the keys are released,
-/// the hammer is put away, or the key hints are turned off.
+/// The row only shows the mouse buttons and the scroll wheel. The game's other hints in it (snapping and
+/// copying) are hidden: Shift's snapping is in the modifiers panel and cycling snap points in the panel
+/// of other keys (see <see cref="KeyHintUI"/>), and Shift's copy shows on the middle button while Shift
+/// is held. Everything goes back as it was when the hammer is put away or the key hints are turned off.
 /// </para>
 /// </summary>
 internal static class BottomRow
@@ -68,12 +69,14 @@ internal static class BottomRow
     private static readonly Slot Rotate = new("Keyboard/rotate/Text");
     private static readonly Slot[] Slots = [Place, Remove, BuildMenu, Rotate];
 
-    /// <summary>The vanilla hints hidden while Alt or Ctrl is held.</summary>
+    /// <summary>The vanilla hints that aren't mouse buttons, hidden while the hammer's hints show.</summary>
     private static readonly string[] HiddenPaths = ["Keyboard/AltPlace", "Keyboard/Snap", "Keyboard/Copy"];
 
     private static GameObject[] _hidden;
     private static bool _hiding;
     private static TextMeshProUGUI _copyLabel;
+    private static string _altPlaceText;
+    private static string _snapText;
     private static GameObject _buildHints;
 
     public static void Update(KeyHints keyHints, Player player, bool show)
@@ -102,7 +105,7 @@ internal static class BottomRow
         Remove.Show(RemoveLabel(player, alt, ctrl, shift));
         BuildMenu.Show(BuildMenuLabel(alt, ctrl, shift));
         Rotate.Show(RotateLabel(player, alt, ctrl));
-        Hide(alt || ctrl);
+        Hide(true);
     }
 
     /// <summary>Left-click: with Alt, saves the selection as a copy, or with Shift too cuts it.</summary>
@@ -214,11 +217,27 @@ internal static class BottomRow
         }
 
         _copyLabel = root.Find("Keyboard/Copy/Text")?.GetComponent<TextMeshProUGUI>();
+        _altPlaceText = root.Find("Keyboard/AltPlace/Text")?.GetComponent<TextMeshProUGUI>()?.text;
+        _snapText = root.Find("Keyboard/Snap/Text")?.GetComponent<TextMeshProUGUI>()?.text;
         _hidden = new GameObject[HiddenPaths.Length];
         for (int i = 0; i < HiddenPaths.Length; i++)
         {
             _hidden[i] = root.Find(HiddenPaths[i])?.gameObject;
         }
+    }
+
+    /// <summary>
+    /// The text of a hidden vanilla hint, as the game words it in the player's language: AltPlace (holding
+    /// Shift to turn snapping off) or Snap (cycling snap points). Null before the hints are found.
+    /// </summary>
+    public static string VanillaText(string name)
+    {
+        return name switch
+        {
+            "AltPlace" => _altPlaceText,
+            "Snap" => _snapText,
+            _ => null,
+        };
     }
 
     /// <summary>The hints live under the HUD, which is rebuilt with each world load.</summary>
@@ -238,6 +257,8 @@ internal static class BottomRow
         _hidden = null;
         _hiding = false;
         _copyLabel = null;
+        _altPlaceText = null;
+        _snapText = null;
         _buildHints = null;
     }
 }
