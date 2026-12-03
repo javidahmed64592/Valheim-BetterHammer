@@ -82,7 +82,7 @@ internal static class KeyHintUI
     /// </summary>
     private const float RightStackLift = 12f;
 
-    private enum HintVisibility { Always = 0, AltHeld = 1, SelectionOnly = 3, CopyOnly = 4, UndoOnly = 5, RedoOnly = 6, SelectionOrReselect = 7 }
+    private enum HintVisibility { Always = 0, AltHeld = 1, SnapOnly = 2, SelectionOnly = 3, CopyOnly = 4, UndoOnly = 5, RedoOnly = 6, SelectionOrReselect = 7 }
 
     /// <summary>
     /// In a hint's keys, puts the keys either side of it next to each other without the usual "+", as
@@ -140,9 +140,10 @@ internal static class KeyHintUI
         new Hint { Labels = ["$betterhammer_hint_selection_mode"], Side = Side.Left, Keys = ["Left Alt"], Visibility = HintVisibility.Always },
         new Hint
         {
-            // Moving and the grid; while Alt is held, Ctrl narrows a selection to one type of piece.
+            // Moving and the grid (just moving in repair mode, where the grid doesn't show); while Alt is held, Ctrl
+            // narrows a selection to one type of piece.
             Labels = ["$betterhammer_hint_move_mode", "$betterhammer_hint_this_type", "$betterhammer_hint_move_selection"],
-            Choose = () => (BetterHammerPlugin.AltHeld(), SafePatcher.IsOn(Player_PieceRayTest_Patch.Feature)) switch
+            Choose = () => (BetterHammerPlugin.AltHeld(), SafePatcher.IsOn(Player_PieceRayTest_Patch.Feature) && !_repairing) switch
             {
                 (true, _) => 1,
                 (false, true) => 0,
@@ -154,11 +155,12 @@ internal static class KeyHintUI
         },
         new Hint
         {
-            // The game's snapping toggle; while Alt is held, Shift reaches every connected piece, or with Ctrl
-            // too the whole build.
-            Labels = [VanillaAltPlace, "$betterhammer_hint_connected", "$betterhammer_hint_whole_build"],
+            // The game's snapping toggle, or in repair mode (with nothing to snap) copying and leaving repair mode;
+            // while Alt is held, Shift reaches every connected piece, or with Ctrl too the whole build.
+            Labels = [VanillaAltPlace, "$betterhammer_hint_connected", "$betterhammer_hint_whole_build", "$betterhammer_hint_copy_and_repair"],
             Choose = () => (BetterHammerPlugin.AltHeld(), BetterHammerPlugin.CtrlHeld()) switch
             {
+                (false, _) when _repairing => 3,
                 (false, _) => 0,
                 (true, false) => 1,
                 _ => 2,
@@ -183,8 +185,11 @@ internal static class KeyHintUI
         },
         new Hint { Labels = ["$betterhammer_hint_delete_selection"], Side = Side.Right, Keys = [DeleteKey], Visibility = HintVisibility.SelectionOnly },
         new Hint { Labels = ["$betterhammer_hint_copy_piece"], Side = Side.Right, Keys = ["Left Shift", "$KEY_TabLeft", NoPlus, "$KEY_TabRight"], Visibility = HintVisibility.CopyOnly },
-        new Hint { Labels = [VanillaSnap], Side = Side.Right, Keys = ["$KEY_TabLeft", NoPlus, "$KEY_TabRight"], Visibility = HintVisibility.Always },
+        new Hint { Labels = [VanillaSnap], Side = Side.Right, Keys = ["$KEY_TabLeft", NoPlus, "$KEY_TabRight"], Visibility = HintVisibility.SnapOnly },
     ];
+
+    /// <summary>Whether the hammer is in repair mode, for the modifier rows' labels this frame.</summary>
+    private static bool _repairing;
 
     /// <summary>
     /// Labels that are the text of the game's own hints, hidden from the mouse row (see <see cref="BottomRow"/>),
@@ -248,12 +253,15 @@ internal static class KeyHintUI
         }
 
         bool alt = BetterHammerPlugin.AltHeld();
+        _repairing = player.InRepairMode();
+        bool snaps = !_repairing && player.m_placementGhost != null;
         foreach (Hint hint in Hints)
         {
             // A hidden hint keeps its space, so the hints around it stay where they are.
             bool shown = hint.Visibility switch
             {
                 HintVisibility.AltHeld => alt,
+                HintVisibility.SnapOnly => snaps,
                 HintVisibility.SelectionOnly => MultiCopy.HasSelection,
                 HintVisibility.SelectionOrReselect => MultiCopy.HasSelection || MultiCopy.CanReselect,
                 HintVisibility.CopyOnly => GhostGroup.Active,

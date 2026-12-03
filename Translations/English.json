@@ -111,6 +111,8 @@
   "betterhammer_hint_this_type": "This type only",
   "betterhammer_hint_connected": "Connected",
   "betterhammer_hint_whole_build": "This type in the whole build",
+  "betterhammer_hint_repair_piece": "Repair",
+  "betterhammer_hint_copy_and_repair": "Copy and repair mode",
   "betterhammer_hint_copy_selection": "Save selection",
   "betterhammer_hint_cut_selection": "Cut selection",
   "betterhammer_hint_undo": "Undo",

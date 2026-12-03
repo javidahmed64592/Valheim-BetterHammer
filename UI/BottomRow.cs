@@ -23,6 +23,9 @@ namespace BetterHammer.UI;
 /// </summary>
 internal static class BottomRow
 {
+    /// <summary>In place of a label: the button does nothing right now, so its hint is hidden.</summary>
+    private const string Nothing = "@nothing";
+
     /// <summary>A vanilla hint: its label, the label's text as the game set it, and whether it's ours now.</summary>
     private sealed class Slot(string path)
     {
@@ -30,7 +33,10 @@ internal static class BottomRow
         public TextMeshProUGUI Label;
         public string Original;
 
-        /// <summary>Shows `token` (localised), or the game's own text for null.</summary>
+        /// <summary>The whole hint (label and key), hidden for <see cref="Nothing"/>.</summary>
+        private GameObject Item => Label != null ? Label.transform.parent.gameObject : null;
+
+        /// <summary>Shows `token` (localised), the game's own text for null, or hides the hint for <see cref="Nothing"/>.</summary>
         public void Show(string token)
         {
             if (Label == null)
@@ -38,7 +44,13 @@ internal static class BottomRow
                 return;
             }
 
-            if (token == null)
+            bool shown = token != Nothing;
+            if (Item.activeSelf != shown)
+            {
+                Item.SetActive(shown);
+            }
+
+            if (token is null or Nothing)
             {
                 Restore();
                 return;
@@ -60,6 +72,16 @@ internal static class BottomRow
             }
 
             Original = null;
+        }
+
+        /// <summary>Puts the hint back as the game had it: shown, with its own text.</summary>
+        public void RestoreAll()
+        {
+            Restore();
+            if (Item != null && !Item.activeSelf)
+            {
+                Item.SetActive(true);
+            }
         }
     }
 
@@ -101,21 +123,26 @@ internal static class BottomRow
         bool ctrl = BetterHammerPlugin.CtrlHeld();
         bool shift = BetterHammerPlugin.ShiftHeld();
 
-        Place.Show(PlaceLabel(alt, shift));
+        Place.Show(PlaceLabel(player, alt, shift));
         Remove.Show(RemoveLabel(player, alt, ctrl, shift));
         BuildMenu.Show(BuildMenuLabel(alt, ctrl, shift));
         Rotate.Show(RotateLabel(player, alt, ctrl));
         Hide(true);
     }
 
-    /// <summary>Left-click: with Alt, saves the selection as a copy, or with Shift too cuts it.</summary>
-    private static string PlaceLabel(bool alt, bool shift)
+    /// <summary>
+    /// Left-click: with Alt, saves the selection as a copy, or with Shift too cuts it (nothing without a selection);
+    /// in repair mode it repairs; otherwise it places, as the game says.
+    /// </summary>
+    private static string PlaceLabel(Player player, bool alt, bool shift)
     {
         return (alt, shift) switch
         {
-            (false, _) => null,
+            (true, _) when !MultiCopy.HasSelection => Nothing,
             (true, true) => "$betterhammer_hint_cut_selection",
-            _ => "$betterhammer_hint_copy_selection",
+            (true, false) => "$betterhammer_hint_copy_selection",
+            _ when player.InRepairMode() => "$betterhammer_hint_repair_piece",
+            _ => null,
         };
     }
 
@@ -168,15 +195,28 @@ internal static class BottomRow
         };
     }
 
-    /// <summary>The scroll wheel: zooms with Alt, and sets the grid's distance with Ctrl while the grid is on.</summary>
+    /// <summary>
+    /// The scroll wheel: zooms with Alt, and sets the grid's distance with Ctrl while the grid is on. Otherwise it
+    /// rotates the piece, or zooms the camera when there's nothing to rotate, as the game's camera decides.
+    /// </summary>
     private static string RotateLabel(Player player, bool alt, bool ctrl)
     {
         return (alt, ctrl) switch
         {
             (true, _) when SafePatcher.IsOn(Player_CanRotatePiece_Patch.Feature) => "$betterhammer_hint_zoom",
             (false, true) when BetterHammerPlugin.GridActive(player) => "$betterhammer_hint_grid_distance",
+            _ when CameraZooms(player) => "$betterhammer_hint_zoom",
             _ => null,
         };
+    }
+
+    /// <summary>
+    /// Whether the scroll wheel moves the camera rather than rotating the piece: in repair mode, with a piece that
+    /// can't rotate, or aiming at nothing (the game's own test, in GameCamera.UpdateCamera).
+    /// </summary>
+    internal static bool CameraZooms(Player player)
+    {
+        return player.InRepairMode() || !player.CanRotatePiece() || player.GetPlacementStatus() == Player.PlacementStatus.NoRayHits;
     }
 
     private static void Hide(bool hide)
@@ -200,7 +240,7 @@ internal static class BottomRow
     {
         foreach (Slot slot in Slots)
         {
-            slot.Restore();
+            slot.RestoreAll();
         }
 
         Hide(false);
