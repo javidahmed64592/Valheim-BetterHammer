@@ -333,6 +333,17 @@ public class BetterHammerPlugin : BaseUnityPlugin
         _lastBuildPiece = piece;
     }
 
+    /// <summary>
+    /// Whether Shift+right-click would switch repair mode: back to the last piece built (there's none when the
+    /// hammer was first taken out in repair mode), or into it when the hammer has a repair tool.
+    /// </summary>
+    internal static bool CanToggleRepairMode(Player player)
+    {
+        return player.InRepairMode()
+            ? _lastBuildPiece != null
+            : player.GetBuildPieces()?.Any(p => p.m_repairPiece) == true;
+    }
+
     private static void ToggleRepairMode(Player player)
     {
         if (player.InRepairMode())

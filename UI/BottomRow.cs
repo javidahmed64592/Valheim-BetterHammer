@@ -98,6 +98,7 @@ internal static class BottomRow
     private static bool _hiding;
     private static TextMeshProUGUI _copyLabel;
     private static string _altPlaceText;
+    private static string _copyText;
     private static string _snapText;
     private static GameObject _buildHints;
 
@@ -188,7 +189,10 @@ internal static class BottomRow
 
         return (shift, ctrl) switch
         {
-            (true, _) => "$betterhammer_hint_repair",
+            (true, _) when BetterHammerPlugin.CanToggleRepairMode(player) => "$betterhammer_hint_repair",
+
+            // Any modifier keeps the build menu shut, so Shift+right-click does nothing without a piece to go back to.
+            (true, _) => Nothing,
             (false, true) when SafePatcher.IsOn(Player_PieceRayTest_Patch.Feature) && !player.InRepairMode() => "$betterhammer_hint_grid",
 
             // Any modifier keeps the build menu shut (see Player_UpdateBuildGuiInput_Patch), so Ctrl+right-click
@@ -262,6 +266,7 @@ internal static class BottomRow
 
         _copyLabel = root.Find("Keyboard/Copy/Text")?.GetComponent<TextMeshProUGUI>();
         _altPlaceText = root.Find("Keyboard/AltPlace/Text")?.GetComponent<TextMeshProUGUI>()?.text;
+        _copyText = _copyLabel != null ? _copyLabel.text : null;
         _snapText = root.Find("Keyboard/Snap/Text")?.GetComponent<TextMeshProUGUI>()?.text;
         _hidden = new GameObject[HiddenPaths.Length];
         for (int i = 0; i < HiddenPaths.Length; i++)
@@ -272,13 +277,14 @@ internal static class BottomRow
 
     /// <summary>
     /// The text of a hidden vanilla hint, as the game words it in the player's language: AltPlace (holding
-    /// Shift to turn snapping off) or Snap (cycling snap points). Null before the hints are found.
+    /// Shift to turn snapping off), Snap (cycling snap points) or Copy. Null before the hints are found.
     /// </summary>
     public static string VanillaText(string name)
     {
         return name switch
         {
             "AltPlace" => _altPlaceText,
+            "Copy" => _copyText,
             "Snap" => _snapText,
             _ => null,
         };
@@ -302,6 +308,7 @@ internal static class BottomRow
         _hiding = false;
         _copyLabel = null;
         _altPlaceText = null;
+        _copyText = null;
         _snapText = null;
         _buildHints = null;
     }

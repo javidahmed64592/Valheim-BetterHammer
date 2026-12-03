@@ -155,11 +155,13 @@ internal static class KeyHintUI
         },
         new Hint
         {
-            // The game's snapping toggle, or in repair mode (with nothing to snap) copying and leaving repair mode;
-            // while Alt is held, Shift reaches every connected piece, or with Ctrl too the whole build.
-            Labels = [VanillaAltPlace, "$betterhammer_hint_connected", "$betterhammer_hint_whole_build", "$betterhammer_hint_copy_and_repair"],
+            // The game's snapping toggle, or in repair mode (with nothing to snap) copying and leaving repair mode
+            // (just copying with no piece to go back to); while Alt is held, Shift reaches every connected piece,
+            // or with Ctrl too the whole build.
+            Labels = [VanillaAltPlace, "$betterhammer_hint_connected", "$betterhammer_hint_whole_build", "$betterhammer_hint_copy_and_repair", VanillaCopy],
             Choose = () => (BetterHammerPlugin.AltHeld(), BetterHammerPlugin.CtrlHeld()) switch
             {
+                (false, _) when _repairing && !_canToggleRepair => 4,
                 (false, _) when _repairing => 3,
                 (false, _) => 0,
                 (true, false) => 1,
@@ -190,6 +192,7 @@ internal static class KeyHintUI
 
     /// <summary>Whether the hammer is in repair mode, for the modifier rows' labels this frame.</summary>
     private static bool _repairing;
+    private static bool _canToggleRepair;
 
     /// <summary>
     /// Labels that are the text of the game's own hints, hidden from the mouse row (see <see cref="BottomRow"/>),
@@ -197,6 +200,7 @@ internal static class KeyHintUI
     /// </summary>
     private const string VanillaAltPlace = "@vanilla:AltPlace";
     private const string VanillaSnap = "@vanilla:Snap";
+    private const string VanillaCopy = "@vanilla:Copy";
 
     /// <summary>A label's text: a translation token, or one of the game's own hint texts.</summary>
     private static string LabelText(string token)
@@ -205,6 +209,7 @@ internal static class KeyHintUI
         {
             VanillaAltPlace => BottomRow.VanillaText("AltPlace") ?? "",
             VanillaSnap => BottomRow.VanillaText("Snap") ?? "",
+            VanillaCopy => BottomRow.VanillaText("Copy") ?? "",
             _ => Localization.instance.Localize(token),
         };
     }
@@ -254,6 +259,7 @@ internal static class KeyHintUI
 
         bool alt = BetterHammerPlugin.AltHeld();
         _repairing = player.InRepairMode();
+        _canToggleRepair = BetterHammerPlugin.CanToggleRepairMode(player);
         bool snaps = !_repairing && player.m_placementGhost != null;
         foreach (Hint hint in Hints)
         {
