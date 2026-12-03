@@ -6,6 +6,7 @@
 
 - **Dynamic keyhints**, laid out like BetterHoe's and PaintBrush's: the modifiers on the left, saying what `Left Alt` (selecting), `Left Ctrl` (moving and the grid) and `Left Shift` (snapping) are for; the game's mouse and scroll wheel hints along the bottom, changing while a modifier is held to say what each does with it; and the other keys (cycling snap points, destroy and clear selection, undo, redo) at the bottom right. Holding `Alt` also shows what adding `Ctrl` or `Shift` does.
 - `Ctrl+Right-Click` no longer turns the build grid on or off in repair mode, where the grid doesn't show.
+- **For other mods:** `BetterHammer.Api.BetterHammerApi` gives the pieces selected for copying and a piece's type (its build menu category), and can keep the selection glowing while another tool is out. PaintBrush and BetterHoe use it to work with your selection.
 
 ## 1.5.1
 

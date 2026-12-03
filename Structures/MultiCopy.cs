@@ -102,6 +102,22 @@ internal static class MultiCopy
 
     internal static bool HasSelection => Selected.Count > 0;
 
+    /// <summary>The selected pieces that still exist, as a copy (for <see cref="Api.BetterHammerApi"/>).</summary>
+    internal static List<Piece> SelectedPieces()
+    {
+        Prune();
+        return [.. Selected];
+    }
+
+    /// <summary>The last frame another mod asked for the selection to glow (see <see cref="KeepHighlighted"/>).</summary>
+    private static int _keepLitFrame = -10;
+
+    /// <summary>Keeps the selection glowing this frame and the next, with another mod's tool out.</summary>
+    internal static void KeepHighlighted()
+    {
+        _keepLitFrame = Time.frameCount;
+    }
+
     /// <summary>
     /// Nothing is selected, and the clear key would bring the last selection back.
     /// </summary>
@@ -1077,8 +1093,8 @@ internal static class MultiCopy
     }
 
     /// <summary>
-    /// Makes the selected pieces glow, pulsing, while a hammer is out. Runs in LateUpdate so it wins over
-    /// the game's own hover highlight.
+    /// Makes the selected pieces glow, pulsing, while a hammer is out or another mod's tool asks for it (see
+    /// <see cref="KeepHighlighted"/>). Runs in LateUpdate so it wins over the game's own hover highlight.
     /// </summary>
     internal static void UpdateHighlight()
     {
@@ -1086,8 +1102,7 @@ internal static class MultiCopy
         bool show = Selected.Count > 0
             && MaterialMan.instance != null
             && player != null
-            && player.InPlaceMode()
-            && BetterHammerPlugin.IsHammerEquipped(player);
+            && ((player.InPlaceMode() && BetterHammerPlugin.IsHammerEquipped(player)) || Time.frameCount - _keepLitFrame <= 1);
         if (!show)
         {
             if (_lit)
