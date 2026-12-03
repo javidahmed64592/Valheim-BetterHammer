@@ -33,6 +33,12 @@ internal static class BottomRow
         public TextMeshProUGUI Label;
         public string Original;
 
+        /// <summary>
+        /// Whether this class hid the hint, so only it is shown again: other mods (BetterHoe, PaintBrush) hide the
+        /// same hints for their own tools, and showing them every frame would undo that.
+        /// </summary>
+        public bool HiddenByUs;
+
         /// <summary>The whole hint (label and key), hidden for <see cref="Nothing"/>.</summary>
         private GameObject Item => Label != null ? Label.transform.parent.gameObject : null;
 
@@ -48,6 +54,7 @@ internal static class BottomRow
             if (Item.activeSelf != shown)
             {
                 Item.SetActive(shown);
+                HiddenByUs = !shown;
             }
 
             if (token is null or Nothing)
@@ -78,10 +85,12 @@ internal static class BottomRow
         public void RestoreAll()
         {
             Restore();
-            if (Item != null && !Item.activeSelf)
+            if (HiddenByUs && Item != null)
             {
                 Item.SetActive(true);
             }
+
+            HiddenByUs = false;
         }
     }
 
@@ -302,6 +311,7 @@ internal static class BottomRow
         {
             slot.Label = null;
             slot.Original = null;
+            slot.HiddenByUs = false;
         }
 
         _hidden = null;
