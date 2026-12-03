@@ -190,8 +190,9 @@ public class BetterHammerPlugin : BaseUnityPlugin
             {
                 ToggleRepairMode(player);
             }
-            else if (CtrlHeld() && SafePatcher.IsOn(Player_PieceRayTest_Patch.Feature))
+            else if (CtrlHeld() && SafePatcher.IsOn(Player_PieceRayTest_Patch.Feature) && !player.InRepairMode())
             {
+                // Not in repair mode, where the grid doesn't show: a toggle there would only show up later.
                 ToggleGrid(player);
             }
         }
@@ -330,6 +331,17 @@ public class BetterHammerPlugin : BaseUnityPlugin
     internal static void SetRepairReturnPiece(Piece piece)
     {
         _lastBuildPiece = piece;
+    }
+
+    /// <summary>
+    /// Whether Shift+right-click would switch repair mode: back to the last piece built (there's none when the
+    /// hammer was first taken out in repair mode), or into it when the hammer has a repair tool.
+    /// </summary>
+    internal static bool CanToggleRepairMode(Player player)
+    {
+        return player.InRepairMode()
+            ? _lastBuildPiece != null
+            : player.GetBuildPieces()?.Any(p => p.m_repairPiece) == true;
     }
 
     private static void ToggleRepairMode(Player player)

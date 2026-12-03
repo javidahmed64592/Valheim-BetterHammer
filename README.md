@@ -114,19 +114,23 @@ Look at built pieces and press `Alt+Middle-Click` to select them. Then:
 
 ## Keyhints
 
-The mod adds on-screen keyhints with all the listed keybinds.
+The keyhints follow the keys you hold, so they show what each button does right now rather than every combination at once.
 
-### Left Panel
+They come in three sections, laid out the same way in [BetterHoe](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHoe/) and [PaintBrush](https://thunderstore.io/c/valheim/p/Aestelwen/PaintBrush/): the modifiers on the left, the mouse buttons along the bottom, and every other key at the bottom right (cycling snap points, destroy and clear selection, undo and redo).
 
-The left panel focuses on the Copy, Move, Cut and Delete functionality:
+The left panel shows what each modifier is for: `Left Alt` for selecting, `Left Ctrl` for moving and the build grid, and `Left Shift` for the game's snapping. While `Alt` is held, it shows what adding `Ctrl` (only pieces of this type) or `Shift` (every connected piece) does.
 
-![Keyhints Left](https://github.com/javidahmed64592/Valheim-BetterHammer/raw/main/images/keyhints_left.png)
+![Keyhints while holding Alt](https://github.com/javidahmed64592/Valheim-BetterHammer/raw/main/images/keyhints_selection_left.png)
 
-### Right Panel
+Hold a modifier and the hints along the bottom change to say what each mouse button and the scroll wheel do with it. With `Alt` held they select, deselect, save the selection and zoom:
 
-The right panel focuses on the build grid and utility functions:
+![Bottom keyhints while holding Alt](https://github.com/javidahmed64592/Valheim-BetterHammer/raw/main/images/keyhints_selection_bottom.png)
 
-![Keyhints Right](https://github.com/javidahmed64592/Valheim-BetterHammer/raw/main/images/keyhints_right.png)
+With `Ctrl` held they move pieces and turn the build grid on or off (and the scroll wheel sets the grid's distance while it's on):
+
+![Bottom keyhints while holding Ctrl](https://github.com/javidahmed64592/Valheim-BetterHammer/raw/main/images/keyhints_moveandgrid_bottom.png)
+
+With `Shift` held, the middle button copies the piece you look at and right-click turns repair mode on or off.
 
 ## Configuration
 
