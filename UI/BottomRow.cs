@@ -125,7 +125,7 @@ internal static class BottomRow
 
         Place.Show(PlaceLabel(player, alt, shift));
         Remove.Show(RemoveLabel(player, alt, ctrl, shift));
-        BuildMenu.Show(BuildMenuLabel(alt, ctrl, shift));
+        BuildMenu.Show(BuildMenuLabel(player, alt, ctrl, shift));
         Rotate.Show(RotateLabel(player, alt, ctrl));
         Hide(true);
     }
@@ -173,7 +173,7 @@ internal static class BottomRow
     /// Right-click: deselecting with Alt, repair mode with Shift, the grid with Ctrl, and aborting a move
     /// without any of them.
     /// </summary>
-    private static string BuildMenuLabel(bool alt, bool ctrl, bool shift)
+    private static string BuildMenuLabel(Player player, bool alt, bool ctrl, bool shift)
     {
         if (alt)
         {
@@ -189,7 +189,11 @@ internal static class BottomRow
         return (shift, ctrl) switch
         {
             (true, _) => "$betterhammer_hint_repair",
-            (false, true) when SafePatcher.IsOn(Player_PieceRayTest_Patch.Feature) => "$betterhammer_hint_grid",
+            (false, true) when SafePatcher.IsOn(Player_PieceRayTest_Patch.Feature) && !player.InRepairMode() => "$betterhammer_hint_grid",
+
+            // Any modifier keeps the build menu shut (see Player_UpdateBuildGuiInput_Patch), so Ctrl+right-click
+            // does nothing without the grid.
+            (false, true) => Nothing,
             (false, false) when PieceMover.Moving => "$betterhammer_hint_abort",
             _ => null,
         };

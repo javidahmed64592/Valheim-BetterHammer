@@ -5,6 +5,7 @@
 - **Select pieces of one type:** `Alt+Ctrl+Middle-Click` selects the piece you look at and the touching pieces of its type, such as one staircase or one floor; add `Shift` to select every piece of that type in the connected build, such as all the stairs in a house. A piece's type is its build menu category, so different floor pieces count as one. `Alt+Ctrl+Right-Click` (with or without `Shift`) deselects the same way.
 
 - **Dynamic keyhints**, laid out like BetterHoe's and PaintBrush's: the modifiers on the left, saying what `Left Alt` (selecting), `Left Ctrl` (moving and the grid) and `Left Shift` (snapping) are for; the game's mouse and scroll wheel hints along the bottom, changing while a modifier is held to say what each does with it; and the other keys (cycling snap points, destroy and clear selection, undo, redo) at the bottom right. Holding `Alt` also shows what adding `Ctrl` or `Shift` does.
+- `Ctrl+Right-Click` no longer turns the build grid on or off in repair mode, where the grid doesn't show.
 
 ## 1.5.1
 

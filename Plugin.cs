@@ -190,8 +190,9 @@ public class BetterHammerPlugin : BaseUnityPlugin
             {
                 ToggleRepairMode(player);
             }
-            else if (CtrlHeld() && SafePatcher.IsOn(Player_PieceRayTest_Patch.Feature))
+            else if (CtrlHeld() && SafePatcher.IsOn(Player_PieceRayTest_Patch.Feature) && !player.InRepairMode())
             {
+                // Not in repair mode, where the grid doesn't show: a toggle there would only show up later.
                 ToggleGrid(player);
             }
         }
