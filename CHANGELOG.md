@@ -3,7 +3,7 @@
 ## 1.6.0
 
 - **Select pieces of one type:** `Alt+Ctrl+Middle-Click` selects the touching pieces of the type you look at, such as one staircase or one floor, and `Alt+Ctrl+Shift+Middle-Click` every piece of that type in the connected build, such as all the stairs in a house. A type is its build menu category, so different floor pieces count as one. `Alt+Ctrl+Right-Click` deselects the same way.
-- **Keyhints follow the keys you hold:** the modifiers on the left say what `Left Alt`, `Left Ctrl` and `Left Shift` are for, and the mouse hints along the bottom change while one is held to say what each button does, in every state (repair mode, moving, placing a copy). Laid out like BetterHoe's and PaintBrush's.
+- **Keyhints follow the keys you hold:** the modifiers on the left say what `Left Alt`, `Left Ctrl` and `Left Shift` are for, and the mouse hints along the bottom change while one is held to say what each button does, in every state (repair mode, moving, placing a copy). Laid out like BetterHoe's and PaintBrush's, in the same place with the same spacing, so they don't move when you switch tools.
 - **Works with BetterHoe and PaintBrush:** they can paint your selection or mark the ground under it, through a small API for other mods (`BetterHammer.Api.BetterHammerApi`). BetterHoe levels ground to the build grid's heights with `Shift`.
 - The build grid's default size, fade and height above the ground match BetterHoe's terrain grid.
 - `Ctrl+Right-Click` no longer turns the build grid on or off in repair mode, where the grid doesn't show.
