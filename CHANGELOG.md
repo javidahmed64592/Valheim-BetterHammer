@@ -1,13 +1,12 @@
 # Changelog
 
-## Unreleased
+## 1.6.0
 
-- **Select pieces of one type:** `Alt+Ctrl+Middle-Click` selects the piece you look at and the touching pieces of its type, such as one staircase or one floor; add `Shift` to select every piece of that type in the connected build, such as all the stairs in a house. A piece's type is its build menu category, so different floor pieces count as one. `Alt+Ctrl+Right-Click` (with or without `Shift`) deselects the same way.
-
-- **Dynamic keyhints**, laid out like BetterHoe's and PaintBrush's: the modifiers on the left, saying what `Left Alt` (selecting), `Left Ctrl` (moving and the grid) and `Left Shift` (snapping) are for; the game's mouse and scroll wheel hints along the bottom, changing while a modifier is held to say what each does with it; and the other keys (cycling snap points, destroy and clear selection, undo, redo) at the bottom right. Holding `Alt` also shows what adding `Ctrl` or `Shift` does.
+- **Select pieces of one type:** `Alt+Ctrl+Middle-Click` selects the touching pieces of the type you look at, such as one staircase or one floor, and `Alt+Ctrl+Shift+Middle-Click` every piece of that type in the connected build, such as all the stairs in a house. A type is its build menu category, so different floor pieces count as one. `Alt+Ctrl+Right-Click` deselects the same way.
+- **Keyhints follow the keys you hold:** the modifiers on the left say what `Left Alt`, `Left Ctrl` and `Left Shift` are for, and the mouse hints along the bottom change while one is held to say what each button does, in every state (repair mode, moving, placing a copy). Laid out like BetterHoe's and PaintBrush's.
+- **Works with BetterHoe and PaintBrush:** they can paint your selection or mark the ground under it, through a small API for other mods (`BetterHammer.Api.BetterHammerApi`). BetterHoe levels ground to the build grid's heights with `Shift`.
+- The build grid's default size, fade and height above the ground match BetterHoe's terrain grid.
 - `Ctrl+Right-Click` no longer turns the build grid on or off in repair mode, where the grid doesn't show.
-- **For other mods:** `BetterHammer.Api.BetterHammerApi` gives the pieces selected for copying and a piece's type (its build menu category), and can keep the selection glowing while another tool is out. PaintBrush and BetterHoe use it to work with your selection.
-- The build grid's default size, fade and lift match BetterHoe's terrain grid (10 m, fading from 5 m, 0.1 m above the ground), so the two look the same. `BetterHammerApi.GridSnapDistance()` gives the snap distance, which BetterHoe uses to level ground to grid heights.
 
 ## 1.5.1
 
