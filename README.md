@@ -8,7 +8,7 @@ Find pieces fast in a sectioned build menu, snap to a build grid, copy, move and
 
 - **Sectioned build menu**: Every category and tab is split into sections under headers you can collapse, with your own grouping, sorting, favourites and hidden pieces.
 - **Build grid**: Snap pieces to a grid drawn on the surface you aim at. Toggle it with `Ctrl+Right-Click` and change its spacing with `Ctrl+Scroll`.
-- **Copying structures**: Select built pieces with `Alt+Middle-Click`, save them as a copy with `Alt+Left-Click`, and build the copy like any other piece.
+- **Copying structures**: Select built pieces with `Alt+Middle-Click`, or every piece of one type with `Alt+Ctrl+Middle-Click`, save them as a copy with `Alt+Left-Click`, and build the copy like any other piece.
 - **Move pieces**: Move a piece or a whole selection with `Ctrl+Middle-Click`, keeping everything inside.
 - **Undo and redo**: Undo your last build, move or removal with `Ctrl+Z`, and redo it with `Ctrl+Y`.
 - **No hammer required**: Press `B` to open the build menu without a hammer in your inventory.
@@ -17,6 +17,16 @@ Find pieces fast in a sectioned build menu, snap to a build grid, copy, move and
 - **Zoom camera**: Zoom the camera with `Alt+Scroll` without putting the hammer away.
 
 ![Build Menu](https://github.com/javidahmed64592/Valheim-BetterHammer/raw/main/images/build_menu.png)
+
+## Building With BetterHammer, BetterHoe and PaintBrush
+
+These three mods are made to be used together to build tidy bases that look the way you want, and they work the same way: the same modifier keys, the same keyhints and the same grid.
+
+- **[BetterHammer](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHammer/)** builds and arranges: a sectioned build menu, a build grid, and selecting, copying and moving pieces, including every piece of one type.
+- **[BetterHoe](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHoe/)** shapes the ground on the same grid: mark the ground under a building selected with the hammer and level it in one click, with `Shift` snapping the height to the hammer's grid.
+- **[PaintBrush](https://thunderstore.io/c/valheim/p/Aestelwen/PaintBrush/)** colours it all: paint the hammer's selection, one type of piece, or every piece as you build it.
+
+Each one works on its own, and the parts that use another turn on when it's installed.
 
 ## Build Menu
 
@@ -114,23 +124,25 @@ Look at built pieces and press `Alt+Middle-Click` to select them. Then:
 
 ## Keyhints
 
-The keyhints follow the keys you hold, so they show what each button does right now rather than every combination at once.
+The keyhints follow the keys you hold, so they show what each key does right now rather than every combination at once. They're laid out the same way in [BetterHammer](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHammer/), [BetterHoe](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHoe/) and [PaintBrush](https://thunderstore.io/c/valheim/p/Aestelwen/PaintBrush/): the modifiers on the left, the mouse buttons along the bottom and every other key at the bottom right.
 
-They come in three sections, laid out the same way in [BetterHoe](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHoe/) and [PaintBrush](https://thunderstore.io/c/valheim/p/Aestelwen/PaintBrush/): the modifiers on the left, the mouse buttons along the bottom, and every other key at the bottom right (cycling snap points, destroy and clear selection, undo and redo).
+### Modifiers
 
-The left panel shows what each modifier is for: `Left Alt` for selecting, `Left Ctrl` for moving and the build grid, and `Left Shift` for the game's snapping. While `Alt` is held, it shows what adding `Ctrl` (only pieces of this type) or `Shift` (every connected piece) does.
+`Left Alt` is for selecting, `Left Ctrl` for moving and the build grid, and `Left Shift` for the game's snapping (or copying and repair mode in repair mode). While `Alt` is held they show what adding `Ctrl` (only pieces of this type) or `Shift` (every connected piece) does.
 
-![Keyhints while holding Alt](https://github.com/javidahmed64592/Valheim-BetterHammer/raw/main/images/keyhints_selection_left.png)
+![Keyhints Modifiers](https://github.com/javidahmed64592/Valheim-BetterHammer/raw/main/images/keyhints_modifiers.png)
 
-Hold a modifier and the hints along the bottom change to say what each mouse button and the scroll wheel do with it. With `Alt` held they select, deselect, save the selection and zoom:
+### Mouse Buttons
 
-![Bottom keyhints while holding Alt](https://github.com/javidahmed64592/Valheim-BetterHammer/raw/main/images/keyhints_selection_bottom.png)
+Hold a modifier and the game's hints along the bottom change to say what each mouse button and the scroll wheel do with it: with `Alt`, select, deselect, save the selection and zoom; with `Ctrl`, move and toggle the grid; with `Shift`, copy and repair mode. A button that does nothing with the keys held is hidden.
 
-With `Ctrl` held they move pieces and turn the build grid on or off (and the scroll wheel sets the grid's distance while it's on):
+![Keyhints Mouse Buttons](https://github.com/javidahmed64592/Valheim-BetterHammer/raw/main/images/keyhints_mouse.png)
 
-![Bottom keyhints while holding Ctrl](https://github.com/javidahmed64592/Valheim-BetterHammer/raw/main/images/keyhints_moveandgrid_bottom.png)
+### Other Keys
 
-With `Shift` held, the middle button copies the piece you look at and right-click turns repair mode on or off.
+Cycling snap points, clearing and destroying the selection, snapping a copy to a piece, undo and redo, each shown while it applies.
+
+![Keyhints Other Keys](https://github.com/javidahmed64592/Valheim-BetterHammer/raw/main/images/keyhints_keys.png)
 
 ## Configuration
 
@@ -144,6 +156,7 @@ Each keybind has a key and a `Modifier` (`None`, `Shift`, `Ctrl` or `Alt`), both
 - Mods that also build from nearby chests or ground items (such as AzuCraftyBoxes, or the craft from chests option in Valheim Plus) overlap with this mod's materials feature. Turn one of them off: here, set `Use Nearby Chests` to false and the ground items `Radius` to 0.
 - Mods that change how pieces snap or add their own build key hints may clash with the build grid or its hints.
 - Other mods that change the build menu's piece grid or categories may clash with the sectioned menu. Set `Sections` to false under `Build Menu` to leave the menu to them.
+- [BetterHoe](https://thunderstore.io/c/valheim/p/Aestelwen/BetterHoe/) 1.0.0 and [PaintBrush](https://thunderstore.io/c/valheim/p/Aestelwen/PaintBrush/) 1.0.0 or later can mark the ground under your selection and paint it, or paint one type of piece.
 - Works with [PaintBrush](https://thunderstore.io/c/valheim/p/Aestelwen/PaintBrush/): saved copies keep each piece's paint (and their icons show it), ghosts show it while moving pieces or placing copies, Shift+Middle-Click copies a piece's paint along with it, and undoing a removal paints the piece again. Without PaintBrush, nothing changes.
 - Works with [BetterCamera](https://thunderstore.io/c/valheim/p/Aestelwen/BetterCamera/)'s photo mode: take out a hammer there, or press `B`, to build from the free camera with this mod's features. Nearby chests and ground items are found around the camera there.
 - If a game update breaks part of the mod, that part turns off on its own and the log says which one; the rest keeps working.

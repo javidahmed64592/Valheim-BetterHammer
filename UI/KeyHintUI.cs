@@ -59,9 +59,18 @@ internal static class KeyHintUI
     /// </summary>
     private const float IconScale = 1.8f;
     /// <summary>
-    /// room for the scaled-up icons, which are drawn taller than their layout height
+    /// Space between rows. The layout is shared with BetterHoe and PaintBrush (row spacing and height, the left
+    /// panel's place and label width, the right panel's place), so the panels stay put when switching tools.
     /// </summary>
-    private const float RowSpacing = 16f;
+    private const float RowSpacing = 12f;
+
+    /// <summary>The height of every row: a key box.</summary>
+    private const float RowHeight = 32f;
+
+    /// <summary>
+    /// The left panel's label column is at least this wide, so its keys start in the same place in all three mods.
+    /// </summary>
+    private const float LeftLabelMinWidth = 230f;
 
     /// <summary>
     /// The left stack's top left corner, in HUD units from the screen's top left corner: lined up with the
@@ -70,15 +79,9 @@ internal static class KeyHintUI
     /// </summary>
     private static readonly Vector2 LeftStackOffset = new(16f, 190f);
 
-    /// <summary>
-    /// The left stack has no scroll icons, so its rows can be closer, leaving more room for the health
-    /// bar below it.
-    /// </summary>
-    private const float LeftRowSpacing = 10f;
 
     /// <summary>
-    /// How far the right stack sits above the vanilla hints, in HUD units, so its scroll icons (drawn
-    /// bigger than their rows) don't touch the vanilla "Rotate" icon.
+    /// How far the right stack sits above the vanilla hints, in HUD units.
     /// </summary>
     private const float RightStackLift = 12f;
 
@@ -220,14 +223,8 @@ internal static class KeyHintUI
     private static GameObject _container;
     private static RectTransform[] _stacks;
 
-    /// <summary>
-    /// One of the right stack's scroll icons, to line them up with the vanilla "Rotate" icon.
-    /// </summary>
-    private static RectTransform _rightScrollIcon;
     private static RectTransform _screen;
-    private static RectTransform _rotateAnchor;
-    private static RectTransform _rotateIcon;
-    private static Image _rotateIconImage;
+    private static RectTransform _keyboard;
     private static bool _createFailed;
     private static bool _layoutDirty;
 
@@ -305,30 +302,18 @@ internal static class KeyHintUI
     }
 
     /// <summary>
-    /// The right stack sits on top of the vanilla hints, its right edge lined up with the right edge of
-    /// the vanilla "Rotate" icon as drawn (the icon's rect is wider than the sprite inside it). The left
-    /// stack is at a fixed place near the screen's top left corner.
+    /// The right stack sits just above the vanilla hints, its right edge where their row ends (the row is
+    /// right-aligned), as in BetterHoe and PaintBrush. The left stack is at a fixed place near the screen's top
+    /// left corner.
     /// </summary>
     private static void AlignStacks()
     {
         Vector3[] corners = new Vector3[4];
-        _rotateAnchor.GetWorldCorners(corners); // 0 = bottom left, 1 = top left, 2 = top right, 3 = bottom right
-        float top = corners[2].y;
+        _keyboard.GetWorldCorners(corners); // 0 = bottom left, 1 = top left, 2 = top right, 3 = bottom right
+        HorizontalLayoutGroup layout = _keyboard.GetComponent<HorizontalLayoutGroup>();
+        float right = layout != null ? layout.padding.right * _keyboard.lossyScale.x : 0f;
         float z = corners[2].z;
-
-        Rect iconRect = _rotateIcon.rect;
-        float drawnWidth = Mathf.Min(iconRect.width, iconRect.height * SpriteAspect(_rotateIconImage));
-        Vector3 iconCentre = _rotateIcon.TransformPoint(iconRect.center);
-        float right = iconCentre.x + (drawnWidth / 2f * _rotateIcon.lossyScale.x);
-        RectTransform rightStack = _stacks[(int)Side.Right];
-        rightStack.position = new Vector3(right, top + (RightStackLift * rightStack.lossyScale.y), z);
-
-        // Then line the stack's scroll icons up with the vanilla one.
-        if (_rightScrollIcon != null)
-        {
-            float offset = iconCentre.x - _rightScrollIcon.TransformPoint(_rightScrollIcon.rect.center).x;
-            rightStack.position += new Vector3(offset, 0f, 0f);
-        }
+        _stacks[(int)Side.Right].position = new Vector3(corners[2].x - right, corners[2].y + (RightStackLift * _keyboard.lossyScale.y), z);
 
         _screen.GetWorldCorners(corners);
         Vector3 scale = _screen.lossyScale;
@@ -371,6 +356,7 @@ internal static class KeyHintUI
 
             // Sized with the longer of its labels, so switching label doesn't move the keys.
             hint.LabelText = AddText(labelTemplate, item.transform, LongestLabel(hint));
+            hint.LabelText.alignment = TextAlignmentOptions.Right;
             hint.Showing = 0;
 
             hint.Keys = ExpandShortcuts(hint.Keys);
@@ -392,11 +378,6 @@ internal static class KeyHintUI
                 {
                     GameObject icon = Object.Instantiate(iconTemplate.gameObject, item.transform, false);
                     icon.SetActive(true);
-                    if (hint.Side == Side.Right)
-                    {
-                        _rightScrollIcon = (RectTransform)icon.transform;
-                    }
-
 
                     // Without this the layout sizes the icon from its sprite's native size. Its layout
                     // size is that of a key box, with a width that keeps the sprite's aspect ratio. The
@@ -420,6 +401,9 @@ internal static class KeyHintUI
 
             hint.Item = item;
             hint.Group = item.GetComponent<CanvasGroup>() ?? item.AddComponent<CanvasGroup>();
+            LayoutElement height = item.GetComponent<LayoutElement>() ?? item.AddComponent<LayoutElement>();
+            height.minHeight = height.preferredHeight = RowHeight;
+            height.flexibleHeight = 0f;
         }
 
         // Give matching parts (label, key, "+", key or icon) of a stack's hints the same width, so the
@@ -429,8 +413,9 @@ internal static class KeyHintUI
             LayoutRebuilder.ForceRebuildLayoutImmediate(stack);
         }
 
+        // The left panel's labels and keys line up in columns; the right panel's rows keep their own widths,
+        // right-aligned, as in BetterHoe and PaintBrush.
         EqualiseWidths(Side.Left);
-        EqualiseWidths(Side.Right);
 
         // Measured with the longest label; each row starts on its first.
         foreach (Hint hint in Hints)
@@ -440,9 +425,7 @@ internal static class KeyHintUI
 
         _stacks = stacks;
         _screen = (RectTransform)keyHints.GetComponentInParent<Canvas>().rootCanvas.transform;
-        _rotateAnchor = (RectTransform)rotate;
-        _rotateIcon = (RectTransform)iconTemplate;
-        _rotateIconImage = iconTemplate.GetComponent<Image>();
+        _keyboard = (RectTransform)keyboard;
         _container = rect.gameObject;
         _layoutDirty = true;
         return true;
@@ -459,7 +442,7 @@ internal static class KeyHintUI
         stack.pivot = side == Side.Left ? new Vector2(0f, 1f) : new Vector2(1f, 0f);
 
         VerticalLayoutGroup layout = stack.gameObject.AddComponent<VerticalLayoutGroup>();
-        layout.spacing = side == Side.Left ? LeftRowSpacing : RowSpacing;
+        layout.spacing = RowSpacing;
         layout.childAlignment = side == Side.Left ? TextAnchor.UpperLeft : TextAnchor.LowerRight;
         layout.childControlWidth = true;
         layout.childControlHeight = true;
@@ -518,6 +501,11 @@ internal static class KeyHintUI
                 {
                     width = Mathf.Max(width, ((RectTransform)item.GetChild(part)).rect.width);
                 }
+            }
+
+            if (part == 0 && side == Side.Left)
+            {
+                width = Mathf.Max(width, LeftLabelMinWidth);
             }
 
             foreach ((Transform item, int count) in rows)
@@ -599,11 +587,8 @@ internal static class KeyHintUI
     {
         _container = null;
         _stacks = null;
-        _rightScrollIcon = null;
         _screen = null;
-        _rotateAnchor = null;
-        _rotateIcon = null;
-        _rotateIconImage = null;
+        _keyboard = null;
         _createFailed = false;
         BottomRow.Reset();
         foreach (Hint hint in Hints)
