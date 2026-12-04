@@ -40,6 +40,15 @@ public static class BetterHammerApi
     }
 
     /// <summary>
+    /// Whether the hammer's placement ghost is pieces being moved or a saved copy being placed, rather than a new piece
+    /// the player is about to build: those keep their own paint.
+    /// </summary>
+    public static bool IsMovingOrPlacingCopy()
+    {
+        return PieceMover.Moving || GhostGroup.Active;
+    }
+
+    /// <summary>
     /// Keeps the selection glowing for this frame and the next, as it does while a hammer is out. Call it every frame
     /// your own tool should show the selection, such as a brush that paints it.
     /// </summary>

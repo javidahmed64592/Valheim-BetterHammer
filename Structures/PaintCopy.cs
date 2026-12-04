@@ -100,9 +100,14 @@ internal static class PaintCopy
         _copiedPaint = 0;
     }
 
+    /// <summary>The placement ghost this class painted, and the paint it gave it (0 for none).</summary>
+    private static GameObject _paintedGhost;
+    private static int _ghostPaint;
+
     /// <summary>
-    /// Every frame: drops the copied paint once another piece is selected, and shows the right paint on the game's
-    /// placement ghost.
+    /// Every frame: drops the copied paint once another piece is selected, and shows the paint of the piece being
+    /// moved or copied on the game's placement ghost. It only takes off paint it put there itself, so PaintBrush can
+    /// show its own colour on the ghost (paint as you build).
     /// </summary>
     internal static void Update(Player player)
     {
@@ -129,6 +134,20 @@ internal static class PaintCopy
             paint = PieceMover.Moving ? PieceMover.SinglePaint : _copiedPaint;
         }
 
+        if (ghost != _paintedGhost)
+        {
+            _paintedGhost = ghost;
+            _ghostPaint = 0;
+        }
+
+        // Already showing it, or nothing to show with nothing of ours to take off: the ghost is left to anyone
+        // else's paint.
+        if (paint == _ghostPaint)
+        {
+            return;
+        }
+
         PaintBridge.ShowOnGhost(ghost, paint);
+        _ghostPaint = paint;
     }
 }
