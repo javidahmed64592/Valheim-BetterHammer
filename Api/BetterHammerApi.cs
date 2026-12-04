@@ -49,6 +49,15 @@ public static class BetterHammerApi
     }
 
     /// <summary>
+    /// The build grid's snap distance in metres (0.25 to 4, changed with Ctrl+scroll), so other tools can line things
+    /// up with it, such as BetterHoe levelling ground to a height on the grid.
+    /// </summary>
+    public static float GridSnapDistance()
+    {
+        return BetterHammerPlugin._gridSize.Value;
+    }
+
+    /// <summary>
     /// Keeps the selection glowing for this frame and the next, as it does while a hammer is out. Call it every frame
     /// your own tool should show the selection, such as a brush that paints it.
     /// </summary>

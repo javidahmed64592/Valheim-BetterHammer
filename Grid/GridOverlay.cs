@@ -87,16 +87,16 @@ internal sealed class GridOverlay
     {
         const string section = "Grid Appearance";
 
-        _radius = config.Bind(section, "Radius", 8f,
+        _radius = config.Bind(section, "Radius", 10f,
             new ConfigDescription("Half-extent in metres of the drawn grid around the aim point.",
                 new AcceptableValueRange<float>(2f, 32f)));
-        _fadeStart = config.Bind(section, "Fade Start", 4f,
+        _fadeStart = config.Bind(section, "Fade Start", 5f,
             new ConfigDescription("Distance in metres from the grid centre where lines start to fade out (kept below Radius).",
                 new AcceptableValueRange<float>(0f, 32f)));
         _rebuildDistance = config.Bind(section, "Rebuild Distance", 2f,
             new ConfigDescription("How far in metres the aim point can move from the grid centre before the grid is redrawn.",
                 new AcceptableValueRange<float>(0.25f, 16f)));
-        _lift = config.Bind(section, "Lift", 0.12f,
+        _lift = config.Bind(section, "Lift", 0.1f,
             new ConfigDescription("Height in metres above the surface, keeps lines clear of grass and z-fighting.",
                 new AcceptableValueRange<float>(0f, 1f)));
         _segmentLength = config.Bind(section, "Segment Length", 0.5f,
