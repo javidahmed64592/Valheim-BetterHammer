@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1
+
+- The mod's safety net for game updates no longer wraps the game's item and prefab startup methods, which Jotunn tracks; doing so could drop the game to a few frames a second. Nothing changes in play.
+
 ## 1.6.0
 
 - **Select pieces of one type:** `Alt+Ctrl+Middle-Click` selects the touching pieces of the type you look at, such as one staircase or one floor, and `Alt+Ctrl+Shift+Middle-Click` every piece of that type in the connected build, such as all the stairs in a house. A type is its build menu category, so different floor pieces count as one. `Alt+Ctrl+Right-Click` deselects the same way.
