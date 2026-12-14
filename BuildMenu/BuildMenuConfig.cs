@@ -22,6 +22,7 @@ internal static class BuildMenuConfig
             true,
             "Split the build menu's pieces into sections with headers, which you can collapse by clicking them. " +
             "Turn this off to use the game's own menu. Takes effect after a restart.");
+        Core.ConfigReload.NeedsRestart(_sections);
 
         _iconSize = config.Bind(
             "Build Menu",
