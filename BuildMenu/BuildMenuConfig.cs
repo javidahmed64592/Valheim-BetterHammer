@@ -31,5 +31,6 @@ internal static class BuildMenuConfig
                 "Size of the piece buttons in the sectioned build menu, as a percentage of the game's. Smaller fits " +
                 "more pieces in each row. Takes effect after a restart.",
                 new AcceptableValueRange<int>(60, 140)));
+        Core.ConfigReload.NeedsRestart(_sections, _iconSize);
     }
 }
