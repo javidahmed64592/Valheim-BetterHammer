@@ -101,11 +101,9 @@ public class BetterHammerPlugin : BaseUnityPlugin
         BuildMenuConfig.Bind(Config);
         Translations.Load();
 
-        // Reject hand-edited values that aren't one of the doubling/halving steps.
-        if (Array.IndexOf(GridSizes, _gridSize.Value) < 0)
-        {
-            _gridSize.Value = GridSizes[1];
-        }
+        // Reject hand-edited values that aren't one of the doubling/halving steps, now and when the file is reloaded.
+        CheckGridSize();
+        _gridSize.SettingChanged += (_, _) => CheckGridSize();
 
         _harmony = new Harmony(PluginGUID);
         if (!SafePatcher.PatchAll(_harmony, Config, Logger))
@@ -117,10 +115,21 @@ public class BetterHammerPlugin : BaseUnityPlugin
         {
             ModdedPieces.Enable();
         }
+
+        ConfigReload.Watch(this, Logger);
+    }
+
+    private static void CheckGridSize()
+    {
+        if (Array.IndexOf(GridSizes, _gridSize.Value) < 0)
+        {
+            _gridSize.Value = GridSizes[1];
+        }
     }
 
     private void OnDestroy()
     {
+        ConfigReload.Stop();
         _harmony?.UnpatchSelf();
         Overlay.Destroy();
     }

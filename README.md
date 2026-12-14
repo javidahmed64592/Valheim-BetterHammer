@@ -148,6 +148,7 @@ Cycling snap points, clearing and destroying the selection, snapping a copy to a
 
 Settings are in the BepInEx config file `javidahmed64592.betterhammer.cfg`.
 Settings marked "(Synced with server)" use the server's values when the server has the mod installed.
+Changes saved to the file apply straight away, in game or on a server; a server sends its synced settings to every player.
 Each keybind has a key and a `Modifier` (`None`, `Shift`, `Ctrl` or `Alt`), both picked from a list, so combos like Shift + B can be bound.
 `DisabledFeatures` under `[Debug]` is for testing: it turns parts of the mod off by name. Leave it empty to play normally.
 
